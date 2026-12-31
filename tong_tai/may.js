@@ -43,8 +43,9 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin)/.test(s)) e = 'soc';
     else if (/(bật khóc|khóc|nước mắt|rơi lệ)/.test(s)) e = 'khoc';
     else if (/(giận dữ|tức giận|quát|đập mạnh|lao tới|giật lấy|siết chặt)/.test(s)) e = 'gian';
-    else if (/(mỉm cười|bật cười|cười lạnh|nhếch môi)/.test(s)) e = 'cuoi';
-    else if (/(lạnh lùng|bình thản|im lặng|không trả lời)/.test(s)) e = 'lanh';
+    else if (/(mỉm cười|bật cười|nhếch môi)/.test(s)) e = 'cuoi';
+    else if (/(cười lạnh|lạnh lùng|bình thản|im lặng|không trả lời)/.test(s)) e = 'lanh';
+    else if (/(buồn|thất vọng|lo lắng|sợ hãi)/.test(s)) e = 'thuong';
     else if (/(ngạc nhiên|ngơ ngác|khó hiểu)/.test(s)) e = 'ngo';
     let cu = [];
     if (/che miệng/.test(s)) cu = ['che miệng'];
@@ -163,6 +164,7 @@ function dungKe(kb, dai) {
       if (o.tia) { am(t, 'ting', .8); them(t, t + d, { tia: 1, kieu: 'trung' }); }
       else if (o.tat) { const m = Math.max(.35, d - 1.15); goc.P[N[0].ten].e = 'gian'; goc.P[N[1].ten].e = 'soc'; them(t, t + m, { kieu: 'doi' }); them(t + m, t + d + .12, { k: 'tat', kieu: 'doi' }); am(t + m + .1, 'vut', 1.2); am(t + m + .42, 'dau', 1.5); am(t + m + .42, 'chot', .8); t += .12; }
       else if (o.vao) them(t, t + d, { k: 'vao', kieu: 'trung' });
+      else if (o.ra) them(t, t + d, { k: 'ra', kieu: 'trung' });
       else if (d > 2.7) { const m = d * .54, k2 = N.length > 1 ? N[dem % 2].ten : N[0].ten; them(t, t + m, { kieu: oi || dem % 2 ? rong : 'toan' }); them(t + m, t + d, { kieu: N.length > 1 ? 'trung' : 'can', ai: k2, voi: N.find(p => p.ten !== k2)?.ten }); }
       else them(t, t + d, { kieu: dem % 3 === 2 && N.length === 1 ? 'toan' : rong });
       t += d; });
