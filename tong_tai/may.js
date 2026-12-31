@@ -37,7 +37,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
   // Tự chuyển lời kể thành cú máy có trọng tâm nhân vật, cảm xúc, cử chỉ và đạo cụ.
   const phanTichKe = text => {
     const s = bo(text), spans = [], tenVai = Object.keys(vai).sort((a, b) => bo(b).length - bo(a).length);
-    for (const ten of tenVai) { const q = bo(ten); let at = -1; while ((at = s.indexOf(q, at + 1)) >= 0) { const truoc = s[at - 1] || ' ', sau = s[at + q.length] || ' '; if (!/[\\p{L}\\p{N}]/u.test(truoc) && !/[\\p{L}\\p{N}]/u.test(sau) && !spans.some(z => at < z.b && at + q.length > z.a)) spans.push({ a: at, b: at + q.length, ten }); } }
+    for (const ten of tenVai) { const q = bo(ten); let at = -1; while ((at = s.indexOf(q, at + 1)) >= 0) { const truoc = s[at - 1] || ' ', sau = s[at + q.length] || ' '; if (!/[\p{L}\p{N}]/u.test(truoc) && !/[\p{L}\p{N}]/u.test(sau) && !spans.some(z => at < z.b && at + q.length > z.a)) spans.push({ a: at, b: at + q.length, ten }); } }
     const nguoi = spans.sort((a, b) => a.a - b.a).map(z => ({ ten: z.ten, ma: vai[z.ten], cu: [] }));
     let e = null;
     if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin)/.test(s)) e = 'soc';
@@ -62,7 +62,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
-    const tat = nguoi.length > 1 && /\\btát\\b/.test(s);
+    const tat = nguoi.length > 1 && /\btát\b/.test(s);
     return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0, tat: tat ? 1 : 0 };
   };
   const tachCauKe = text => (text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text]).map(x => x.trim()).filter(Boolean);
