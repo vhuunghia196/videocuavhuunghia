@@ -58,7 +58,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (/chống nạnh/.test(s)) cu = ['chống nạnh'];
     else if (/đút túi/.test(s)) cu = ['đút túi'];
     if (e || cu.length) nguoi.forEach((p, i) => { if (i === 0) { if (e) p.e = e; p.cu = cu; } });
-    const doVat = ['điện thoại cũ', 'điện thoại', 'phong bì', 'giấy tờ', 'bức ảnh', 'tờ giấy', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'ghế', 'bàn', 'hộp quà'];
+    const doVat = ['điện thoại cũ', 'điện thoại', 'phong bì', 'giấy tờ', 'bức ảnh', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'đèn pin', 'hộp quà'];
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
