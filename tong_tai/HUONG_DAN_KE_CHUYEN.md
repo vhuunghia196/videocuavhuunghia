@@ -1,0 +1,36 @@
+# Hướng dẫn viết lời kể có phân cảnh hành động
+
+Máy dựng tự phân tích nội dung sau `KỂ:` để chọn nhân vật, nét mặt, cử chỉ, đạo cụ và một số chuyển động có sẵn. Không cần viết một đoạn văn dài mô tả toàn bộ hành động trong cùng một cú máy.
+
+## Cách viết khuyến nghị
+
+- Mỗi dòng `KỂ:` nên chứa một nhịp hình hoặc một hành động chính.
+- Khi có nhiều hành động nối tiếp, tách thành nhiều câu hoặc nhiều dòng `KỂ:`.
+- Gọi đúng tên nhân vật trong `VAI:` để máy dựng lấy đúng nhân vật làm trọng tâm.
+- Nhắc tên đồ vật cụ thể trong câu kể để máy dựng thử chèn hình đồ vật tương ứng.
+- Câu kể có các cụm như `bước vào`, `bỏ chạy`, `tát` có thể kích hoạt chuyển động đã được hỗ trợ.
+- Dùng `HÌNH:` riêng khi cần chắc chắn một đạo cụ phải xuất hiện; đạo cụ nhận diện tự động chỉ là hỗ trợ.
+
+## Ví dụ
+
+```text
+KỂ: Lan bước vào phòng, trên tay cầm chiếc phong bì cũ.
+KỂ: Cô đặt phong bì xuống bàn rồi chậm rãi mở ra.
+KỂ: Bên trong là bức ảnh mẹ cô đứng cạnh Phong.
+KỂ: Lan sững người, bàn tay run rẩy.
+KỂ: Minh bất ngờ lao tới giật lấy bức ảnh.
+KỂ: Lan tát Minh. Anh ta lùi lại, ôm mặt.
+KỂ: Minh bỏ chạy khỏi căn phòng.
+```
+
+## Máy dựng tự xử lý những gì?
+
+- Tách câu kể theo dấu câu thành các đoạn thoại thuyết minh riêng, mỗi đoạn có cú máy riêng.
+- Nhận diện tên nhân vật được khai báo trong `VAI:`, ưu tiên cận cảnh nhân vật được nhắc đến; nếu có hai nhân vật thì ưu tiên cú máy đôi.
+- Nhận diện một số từ khóa cảm xúc và cử chỉ, sau đó ánh xạ về đúng bộ nét mặt/cử chỉ có sẵn.
+- Nhận diện một số đạo cụ có trong kho và hiển thị chúng như hình minh họa trong cú máy.
+- Với một số động từ đã hỗ trợ, máy dựng có thể dùng chuyển động bước vào, rời khỏi khung hình hoặc động tác tát.
+
+## Giới hạn cần biết
+
+Máy dựng hiện dùng nhân vật hoạt hình 2D và kho đạo cụ có sẵn. Các hành động như mở khóa, cầm nắm chính xác một món đồ, giằng co phức tạp, lái xe, chạy đuổi hoặc tương tác vật lý nhiều bước chưa được diễn hoạt đầy đủ chỉ bằng lời kể. Với những đoạn đó, hãy chia thành nhiều nhịp kể ngắn, thêm `HÌNH:` cho vật chứng quan trọng và dùng các lệnh `VÀO:`, `RA:`, hoặc lệnh hành động đã hỗ trợ khi phù hợp. Không nên viết một câu kể dài rồi kỳ vọng máy tự dựng thành một chuỗi hành động điện ảnh hoàn chỉnh.
