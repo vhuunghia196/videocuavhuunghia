@@ -31,17 +31,23 @@ def tron(s):
 _SO = {'một': '1', 'hai': '2', 'ba': '3', 'bốn': '4', 'năm': '5', 'sáu': '6', 'bảy': '7', 'tám': '8', 'chín': '9', 'mười': '10'}
 def so_chu(s): return ' '.join(_SO.get(w, w) for w in s.split())
 
-# Ưu tiên giọng miền Bắc; bổ sung các preset nam mới của VieNeu v3 Turbo.
-GIONG_BAC = ['Hải Đăng', 'Quốc Tuấn', 'Phạm Tuyên', 'Xuân Vĩnh', 'Thiện Minh', 'Thanh Bình', 'Minh Đức', 'Thiền Tâm Đức', 'Adam bựa', 'Anh Khôi', 'Minh Quân', 'Mạnh Dũng',
-             'Đoan Trang', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh']
-DOI_BAC = {'Quang Sơn': 'Phạm Tuyên', 'Thái Sơn': 'Thiện Minh', 'Minh Triết': 'Minh Đức', 'Đức Trí': 'Thanh Bình', 'Adam': 'Hải Đăng',
-           'Ngọc Trân': 'Trúc Ly', 'Thùy Dung': 'Mai Anh', 'Thục Đoan': 'Ngọc Linh', 'Mỹ Duyên': 'Quỳnh Anh', 'Kim Thanh': 'Đoan Trang'}
-def giong_bac(g):
+# Preset VieNeu-TTS: giữ nguyên giọng và vùng miền Bắc/Trung/Nam.
+# Danh sách thực tế được đối chiếu lại với list_preset_voices() khi dựng.
+GIONG_VI = [
+    'Adam bựa', 'Adam', 'Anh Khôi', 'Minh Quân', 'Minh Quân Pro',
+    'Quốc Tuấn', 'Hải Đăng', 'Thiện Minh', 'Thiền Tâm Đức', 'Phạm Tuyên',
+    'Xuân Vĩnh', 'Thanh Bình', 'Minh Đức', 'Mạnh Dũng',
+    'Ngọc Huyền', 'Trúc Ly', 'Mai Anh', 'Quỳnh Anh', 'Ngọc Linh',
+    'Đoan Trang', 'Ngọc Trân', 'Thùy Dung', 'Thục Đoan', 'Mỹ Duyên', 'Kim Thanh',
+    'Quang Sơn', 'Thái Sơn', 'Minh Triết', 'Đức Trí'
+]
+ALIASES_GIONG = {'Minh Quân Pro': 'Minh Quân'}
+def chuan_giong(g, ds):
     g = (g or '').strip()
-    if g in GIONG_BAC: return g
-    for k, v in DOI_BAC.items():
-        if k.lower() == g.lower(): return v
-    return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
+    g = ALIASES_GIONG.get(g, g)
+    if g in ds: return g
+    # So khớp không phân biệt hoa/thường, nhưng không tự đổi vùng miền.
+    return next((d for d in ds if d.lower() == g.lower()), None)
 
 def doc_giong(loi, work):
     """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
@@ -57,7 +63,7 @@ def doc_giong(loi, work):
     ds = [str(x[1] if isinstance(x, (list, tuple)) else x) for x in tts.list_preset_voices()]
     LUOT = int(os.environ.get('SO_LUOT', '3')); tep = []; giong_cua = []; cam = []
     for i, l in enumerate(loi):
-        chu = sach(l['loi'], rx, mp); gb = giong_bac(l['giong']); g = gb if gb in ds else next((d for d in ds if gb.lower() in d.lower()), next((d for d in ds if 'Thiện Minh' in d), ds[0])); f = []
+        chu = sach(l['loi'], rx, mp); gb = chuan_giong(l['giong'], ds); g = gb or next((d for d in ds if d in ('Minh Quân', 'Minh Quân Pro', 'Thiện Minh')), ds[0]); f = []
         for k in range(LUOT):
             p = os.path.join(work, f'g{i:03d}_{k}.wav')
             try:
