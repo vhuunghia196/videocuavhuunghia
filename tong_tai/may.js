@@ -40,7 +40,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     for (const ten of tenVai) { const q = bo(ten); let at = -1; while ((at = s.indexOf(q, at + 1)) >= 0) { const truoc = s[at - 1] || ' ', sau = s[at + q.length] || ' '; if (!/[\p{L}\p{N}]/u.test(truoc) && !/[\p{L}\p{N}]/u.test(sau) && !spans.some(z => at < z.b && at + q.length > z.a)) spans.push({ a: at, b: at + q.length, ten }); } }
     const nguoi = spans.sort((a, b) => a.a - b.a).map(z => ({ ten: z.ten, ma: vai[z.ten], cu: [] }));
     let e = null;
-    if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin)/.test(s)) e = 'soc';
+    if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin|đánh rơi|bất ngờ)/.test(s)) e = 'soc';
     else if (/(bật khóc|khóc|nước mắt|rơi lệ)/.test(s)) e = 'khoc';
     else if (/(giận dữ|tức giận|quát|đập mạnh|lao tới|giật lấy|siết chặt)/.test(s)) e = 'gian';
     else if (/(mỉm cười|bật cười|nhếch môi)/.test(s)) e = 'cuoi';
@@ -52,13 +52,13 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (/ôm đầu/.test(s)) cu = ['ôm đầu'];
     else if (/(chỉ vào|chỉ tay|trỏ vào)/.test(s)) cu = ['chỉ tay'];
     else if (/(run rẩy|bàn tay run|tay run)/.test(s)) cu = ['run'];
-    else if (/(nhặt lên|cầm lấy|mở ra|lật xem|nhìn xuống|nhìn vào)/.test(s)) cu = ['nhìn tay'];
-    else if (/(đưa cho|đặt xuống|đẩy về phía|giơ lên|trao cho)/.test(s)) cu = ['đưa tay'];
+    else if (/(nhặt lên|cầm|lấy ra|mở|lật xem|nhìn xuống|nhìn vào|rút điện thoại)/.test(s)) cu = ['nhìn tay'];
+    else if (/(đưa cho|đặt xuống|đẩy về phía|giơ lên|trao cho|giật lấy|nắm lấy|kéo|chụp ảnh|giằng co)/.test(s)) cu = ['đưa tay'];
     else if (/khoanh tay/.test(s)) cu = ['khoanh tay'];
     else if (/chống nạnh/.test(s)) cu = ['chống nạnh'];
     else if (/đút túi/.test(s)) cu = ['đút túi'];
     if (e || cu.length) nguoi.forEach((p, i) => { if (i === 0) { if (e) p.e = e; p.cu = cu; } });
-    const doVat = ['điện thoại cũ', 'điện thoại', 'phong bì', 'giấy tờ', 'bức ảnh', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'đèn pin', 'hộp quà'];
+    const doVat = ['điện thoại cũ', 'điện thoại', 'tin nhắn', 'cuộc gọi', 'phong bì', 'tập hồ sơ', 'hồ sơ', 'giấy tờ', 'biên bản', 'danh sách', 'bức ảnh', 'ảnh', 'tờ giấy', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'đèn pin', 'hộp quà'];
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
