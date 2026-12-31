@@ -40,9 +40,9 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     for (const ten of tenVai) { const q = bo(ten); let at = -1; while ((at = s.indexOf(q, at + 1)) >= 0) { const truoc = s[at - 1] || ' ', sau = s[at + q.length] || ' '; if (!/[\p{L}\p{N}]/u.test(truoc) && !/[\p{L}\p{N}]/u.test(sau) && !spans.some(z => at < z.b && at + q.length > z.a)) spans.push({ a: at, b: at + q.length, ten }); } }
     const nguoi = spans.sort((a, b) => a.a - b.a).map(z => ({ ten: z.ten, ma: vai[z.ten], cu: [] }));
     let e = null;
-    if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin|đánh rơi|bất ngờ)/.test(s)) e = 'soc';
+    if (/(giận dữ|tức giận|quát|đập mạnh|lao tới|giật lấy|siết chặt|giằng co)/.test(s)) e = 'gian';
+    else if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin|đánh rơi|bất ngờ)/.test(s)) e = 'soc';
     else if (/(bật khóc|khóc|nước mắt|rơi lệ)/.test(s)) e = 'khoc';
-    else if (/(giận dữ|tức giận|quát|đập mạnh|lao tới|giật lấy|siết chặt)/.test(s)) e = 'gian';
     else if (/(mỉm cười|bật cười|nhếch môi)/.test(s)) e = 'cuoi';
     else if (/(cười lạnh|lạnh lùng|bình thản|im lặng|không trả lời)/.test(s)) e = 'lanh';
     else if (/(buồn|thất vọng|lo lắng|sợ hãi)/.test(s)) e = 'thuong';
