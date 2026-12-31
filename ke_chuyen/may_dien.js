@@ -1312,7 +1312,10 @@ function anhDoi(cx, cy, r) { // hình đại diện kênh Chuyện Đời: ngư�
   g.beginPath(); g.arc(cx, cy, r, 0, 7); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); }
 const coChoKB = tl => !!(tl && Object.values(tl.kb.vai || {}).some(v => DANG[v.dang] && DANG[v.dang].cho));
 const anhKenh = (cx, cy, r, tl) => CHE !== 'yt' ? anhBac(cx, cy, r) : coChoKB(tl) ? anhCho(cx, cy, r) : anhDoi(cx, cy, r);
-function tenKenh(tl) { if (CHE !== 'yt') return ['Bùi Văn Bắc', 'Chuyện du học']; const t = (CH || '').split(/\s*[·|]\s*/); return [t[0] || '', t.slice(1).join(' · ') || (t[0] ? (coChoKB(tl) ? 'Ở cái làng này' : 'Kể chuyện đời thường') : '')]; }
+function tenKenh(tl) { if (CHE !== 'yt') {
+  const t = (CH || 'Tổ Bổ Dưa · Chuyện đời sống').split(/\s*[·|]\s*/);
+  return [t[0] || '', t.slice(1).join(' · ') || 'Kể chuyện đời sống'];
+} const t = (CH || '').split(/\s*[·|]\s*/); return [t[0] || '', t.slice(1).join(' · ') || (t[0] ? (coChoKB(tl) ? 'Ở cái làng này' : 'Kể chuyện đời thường') : '')]; }
 const NUT_KET = () => CHE === 'yt' ? ['Thích', 'Đăng ký', 'Lưu', 'Chia sẻ'] : ['Tim', 'Theo dõi', 'Lưu', 'Chia sẻ'];
 function nhanKenh(tl, S) { const gc = GC ? (GC === GC0 && tl.kb.that ? 'Dựa trên chuyện thật, tên nhân vật đã thay đổi' : GC) : '';
   if (NHAN === 'tren') { if (CH) TT(CH, 540, 46, 34, { col: '#4b4542' }); if (gc) TX(gc, 540, 88, 24, { w: 500, col: '#857c73' }); return; }
