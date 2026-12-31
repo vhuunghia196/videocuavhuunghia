@@ -21,7 +21,7 @@ with sync_playwright() as p:
     except Exception: b = p.chromium.launch(args=a, channel='chrome')
     pg = b.new_page(); loi = []; pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto('file://' + O + '/phim.html'); pg.evaluate('nap()')
     tl = pg.evaluate('([k,d])=>dung(k,d)', [kb, [len(x) / D.SR for x in giong]])
-    tl['shots'] = []; w, env = D.tron_tieng(tl, giong, 'tuoi_sang', 46, out); pg.evaluate('e=>{ENV=e}', env)
+    tl['shots'] = []; w, env = D.tron_tieng(tl, giong, kb.get('nhac', 'tram_lang'), 46, out); pg.evaluate('e=>{ENV=e}', env)
     print('dài', round(tl['T'], 1), loi, flush=True)
     if xem:
         from PIL import Image
