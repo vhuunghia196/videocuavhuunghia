@@ -36,7 +36,9 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
   const tim = ten => { ten = ten.trim(); if (!vai[ten]) { const m = maVai(ten) || ghepKT(ten); if (!m) { kb.bao.push(`Chưa biết vai "${ten}", tạm dùng Trợ lý`); } vai[ten] = m || 'tro_ly'; } return ten; };
   // Tự chuyển lời kể thành cú máy có trọng tâm nhân vật, cảm xúc, cử chỉ và đạo cụ.
   const phanTichKe = text => {
-    const s = bo(text), nguoi = Object.keys(vai).sort((a, b) => bo(b).length - bo(a).length).filter(a => s.includes(bo(a))).map(ten => ({ ten, ma: vai[ten], cu: [] }));
+    const s = bo(text), spans = [], tenVai = Object.keys(vai).sort((a, b) => bo(b).length - bo(a).length);
+    for (const ten of tenVai) { const q = bo(ten); let at = -1; while ((at = s.indexOf(q, at + 1)) >= 0) { const truoc = s[at - 1] || ' ', sau = s[at + q.length] || ' '; if (!/[\\p{L}\\p{N}]/u.test(truoc) && !/[\\p{L}\\p{N}]/u.test(sau) && !spans.some(z => at < z.b && at + q.length > z.a)) spans.push({ a: at, b: at + q.length, ten }); } }
+    const nguoi = spans.sort((a, b) => a.a - b.a).map(z => ({ ten: z.ten, ma: vai[z.ten], cu: [] }));
     let e = null;
     if (/(chết lặng|sững người|giật mình|bàng hoàng|hoảng hốt|kinh ngạc|không thể tin)/.test(s)) e = 'soc';
     else if (/(bật khóc|khóc|nước mắt|rơi lệ)/.test(s)) e = 'khoc';
@@ -59,7 +61,8 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
-    return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0 };
+    const tat = nguoi.length > 1 && /\\btát\\b/.test(s);
+    return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0, tat: tat ? 1 : 0 };
   };
   const tachCauKe = text => (text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text]).map(x => x.trim()).filter(Boolean);
   const them = o => { if (!c && ['chu', 'xoay', 'ke1'].includes(o.k)) { cho.push(o); return; } if (!c) { kb.bao.push('Có câu nằm trước dòng CẢNH'); c = { nen: 'biet_thu_trong', muc: [], vai: { ...vai }, co: {} }; kb.canh.push(c); } c.muc.push(o); };
@@ -116,11 +119,13 @@ function dung(kb, dai) { // danh sách cú máy với giờ
       } else if (o.k === 'ke') {
         const ns = (o.nguoi || []).filter(z => P[z.ten]);
         ns.forEach(z => { if (z.e) P[z.ten].e = z.e; if (z.cu?.length) P[z.ten].cu = z.cu; P[z.ten].tg = t; });
-        const a = ns[0]?.ten, b = ns[1]?.ten, k = o.vao && a ? 'vao' : o.ra && a ? 'ra' : 'ke';
+        const a = ns[0]?.ten, b = ns[1]?.ten, k = o.tat && a && b ? 'tat' : o.vao && a ? 'vao' : o.ra && a ? 'ra' : 'ke';
         if (k === 'vao') { P[a].vao = t; [0, .22, .44, .66].forEach(z => am(t + z, 'buoc', 1.3)); }
         if (k === 'ra') { P[a].ra = t; am(t, 'buoc', 1.3); }
+        if (k === 'tat') { P[a].e = 'gian'; P[a].cu = []; P[b].e = 'soc'; P[b].cu = []; am(t + .1, 'vut', 1.2); am(t + .42, 'dau', 1.5); am(t + .42, 'chot', .8); }
         tl.noi.push({ i: o.i, t: t + .15 });
         them(d + .35, { k, ai: a, voi: b, i: o.i, kieu: a ? (b ? 'doi' : 'can') : 'toan', dem: ++dem, hinh: o.hinh, chu: o.chu });
+        if (k === 'tat') { P[b].e = 'khoc'; P[b].do_ = 1; }
       }
       else if (o.k === 'mat') { if (o.e) p.e = o.e; p.cu = o.cu; p.tg = t; am(t, 'dau', 1.1); them(1.0, { k: 'mat', ai: o.ai, kieu: 'can', dem: ++dem }); }
       else if (o.k === 'hinh') { am(t, 'bup', 1.3); tl.cu.push({ t0: t, t1: t + 1.5, c, k: 'hinh', hinh: o.hinh, chu: o.chu, nen: c.nen, dem: ++dem }); t += 1.5; }
