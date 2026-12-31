@@ -178,11 +178,29 @@ def tron_tieng(tl, giong, nhac, vol, work):
     for c in tl['canh']:
         a, b = c['t0'], min(c['t1'], tl['T']); x = nen_tieng(c['amb'], b - a + .25); i = int(a * SR); am[i:i + len(x)] += x[:len(am) - i]
     v = np.convolve((np.abs(vo) > .01)[::441].astype(float), np.ones(45) / 45, 'same'); T = np.arange(len(vo)) / SR; noi = np.clip(np.interp(T, np.arange(len(v)) * .01, v) * 1.6, 0, 1)
-    mu = np.zeros_like(vo); f = next((os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e) for e in ('.m4a', '.mp3', '.wav') if os.path.exists(os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e))), None)
-    if f and nhac != 'tat':
-        raw = subprocess.run([FF, '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout; m = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
-        m = m / (np.sqrt((m ** 2).mean()) + 1e-9) * .17 * 10 ** ((-13.5 + (vol - 50) * .24) / 20); mu = np.tile(m, len(mu) // len(m) + 1)[:len(mu)] * (1 - .5 * noi)
-        k = SR; mu[:k] *= np.linspace(0, 1, k)
+    mu = np.zeros_like(vo)
+    # Mỗi cảnh có thể chọn NHẠC riêng; các đoạn chồng 1 giây để chuyển mượt.
+    lich = tl.get('nhac') or [{'t0': 0, 't1': tl['T'], 'ten': nhac}]
+    for q in lich:
+        ma = (q.get('ten') or nhac or 'tram_lang').strip()
+        if ma == 'tat': continue
+        f = next((os.path.join(GOC, 'engine', 'assets', 'nhac', ma + e) for e in ('.m4a', '.mp3', '.wav') if os.path.exists(os.path.join(GOC, 'engine', 'assets', 'nhac', ma + e))), None)
+        if not f: continue
+        raw = subprocess.run([FF, '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout
+        m = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
+        if not len(m): continue
+        m = m / (np.sqrt((m ** 2).mean()) + 1e-9) * .17 * 10 ** ((-13.5 + (vol - 50) * .24) / 20)
+        a = max(0, int(float(q.get('t0', 0)) * SR)); b = min(len(mu), int(float(q.get('t1', tl['T'])) * SR))
+        if b <= a: continue
+        end = min(len(mu), b + SR); n = end - a
+        seg = np.tile(m, n // len(m) + 1)[:n].copy()
+        env = np.ones(n); k = min(SR, n // 2)
+        if k: env[:k] *= np.linspace(0, 1, k)
+        if b < len(mu):
+            z = min(SR, end - b)
+            if z > 0: env[b - a:b - a + z] *= np.linspace(1, 0, z)
+        seg *= env * (1 - .5 * noi[a:end])
+        mu[a:end] += seg
     for s in tl['shots']:                                        # màn chữ và chỗ "lặng": nhạc lùi xuống
         if s['co'] == 'chu': mu *= 1 - .75 * np.clip((T - s['t0'] + .2) / .4, 0, 1) * np.clip((s['t1'] - T) / .6, 0, 1)
     y = (vo * 1.5 + fx * .85 * (1 - .25 * noi) + am * (1 - .35 * noi) + mu)[:N]; k = int(1.1 * SR); y[-k:] *= np.linspace(1, 0, k); y = np.tanh(y); p = os.path.join(work, 'tieng.wav')
