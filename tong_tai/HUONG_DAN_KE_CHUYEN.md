@@ -15,17 +15,17 @@ Máy dựng tự phân tích nội dung sau `KỂ:` để chọn nhân vật, n�
 
 ```text
 KỂ: Lan bước vào phòng, trên tay cầm chiếc phong bì cũ.
-KỂ: Cô đặt phong bì xuống bàn rồi chậm rãi mở ra.
-KỂ: Bên trong là bức ảnh mẹ cô đứng cạnh Phong.
+KỂ: Lan đặt phong bì xuống bàn rồi chậm rãi mở ra.
+KỂ: Lan phát hiện bên trong là bức ảnh mẹ cô đứng cạnh Phong.
 KỂ: Lan sững người, bàn tay run rẩy.
-KỂ: Minh bất ngờ lao tới giật lấy bức ảnh.
+KỂ: Minh bất ngờ lao tới, giật lấy bức ảnh khỏi tay Lan.
 KỂ: Lan tát Minh. Anh ta lùi lại, ôm mặt.
 KỂ: Minh bỏ chạy khỏi căn phòng.
 ```
 
 ## Máy dựng tự xử lý những gì?
 
-- Tách câu kể theo dấu câu thành các đoạn thoại thuyết minh riêng, mỗi đoạn có cú máy riêng.
+- Tách câu kể theo dấu câu thành các đoạn thoại thuyết minh riêng, mỗi đoạn có cú máy riêng ở cả chế độ thoại và một người kể.
 - Nhận diện tên nhân vật được khai báo trong `VAI:`, ưu tiên cận cảnh nhân vật được nhắc đến; nếu có hai nhân vật thì ưu tiên cú máy đôi.
 - Nhận diện một số từ khóa cảm xúc và cử chỉ, sau đó ánh xạ về đúng bộ nét mặt/cử chỉ có sẵn.
 - Nhận diện một số đạo cụ có trong kho và hiển thị chúng như hình minh họa trong cú máy.
