@@ -82,8 +82,22 @@ function nguoi(g, ten, p) {
   if (c.choang) duong(g, `M-50 -208C-110 -150 -${112 + w * 8} -60 -${104 + w * 10} -14L${104 - w * 10} -14C${112 - w * 8} -60 110 -150 50 -208Z`, c.choang, 7);
   if (c.gio) { duong(g, 'M-104 -206h70v110h-70z', '#b98a4a', 7); for (let y = -190; y < -100; y += 18) co(g, -100, y, -70, y + 5, -40, y, 4, '#7d5a28'); [-92, -72, -52].forEach((x, i) => elip(g, x, -214 - (i % 2) * 10, 13, 20, '#5fa75a', 5, (i - 1) * .4)); }
   if (c.balo) { duong(g, 'M-92 -196Q-92 -214 -70 -214L70 -214Q92 -214 92 -196L88 -92Q86 -80 72 -80L-72 -80Q-86 -80 -88 -92Z', c.balo, 7); duong(g, 'M-20 -214Q0 -240 20 -214', 0, 8); }
-  // chân
-  for (const [sd, q] of [[-1, w], [1, -w]]) { const x0 = 27 * sd * bung, x1 = x0 + (p.chan ? p.chan[sd < 0 ? 0 : 1] : q * 40), y1 = -12 - (di ? Math.max(0, q * sd) * 14 : 0); g.lineCap = 'round'; const v = (w0, s0, k = 1) => { g.lineWidth = w0; g.strokeStyle = s0; g.beginPath(); g.moveTo(x0, -98); g.lineTo(tron(x0, x1, k), tron(-98, y1, k)); g.stroke(); }; v(48, DEN); v(35, c.dui ? c.da : c.quan); if (c.dui) { v(35, c.quan, .42); } duong(g, `M${x1 - 24} ${y1 - 6}h36q24 4 24 20h-62q-6 -12 2 -20Z`, c.giay, 6); }
+  // Ghế và tư thế ngồi: đùi hướng ra trước, cẳng chân thả xuống; không dùng dáng chân đứng mặc định.
+  if (p.ngoi) {
+    duong(g, 'M-82 -92L-82 -212Q-82 -226 -68 -226L-52 -226L-52 -104L82 -104L82 -88L-82 -88Z', '#8b5e3c', 8);
+    duong(g, 'M-70 -88L-78 0M70 -88L78 0', 0, 12, '#68452f');
+    duong(g, 'M-70 -88L-78 0M70 -88L78 0', 0, 6, '#b17a4b');
+    for (const sd of [-1, 1]) {
+      const hipX = 22 * sd * bung, kneeX = 78 * sd * bung, ankleX = 82 * sd * bung;
+      co(g, hipX, -100, (hipX + kneeX) / 2, -112, kneeX, -96, 42, DEN);
+      co(g, hipX, -100, (hipX + kneeX) / 2, -112, kneeX, -96, 30, c.quan);
+      co(g, kneeX, -96, ankleX + sd * 4, -52, ankleX, -14, 38, DEN);
+      co(g, kneeX, -96, ankleX + sd * 4, -52, ankleX, -14, 27, c.quan);
+      duong(g, `M${ankleX - 22} -20q28 -12 48 4l8 18h-62q-5 -9 6 -22Z`, c.giay, 6);
+    }
+  } else {
+    for (const [sd, q] of [[-1, w], [1, -w]]) { const x0 = 27 * sd * bung, x1 = x0 + (p.chan ? p.chan[sd < 0 ? 0 : 1] : q * 40), y1 = -12 - (di ? Math.max(0, q * sd) * 14 : 0); g.lineCap = 'round'; const v = (w0, s0, k = 1) => { g.lineWidth = w0; g.strokeStyle = s0; g.beginPath(); g.moveTo(x0, -98); g.lineTo(tron(x0, x1, k), tron(-98, y1, k)); g.stroke(); }; v(48, DEN); v(35, c.dui ? c.da : c.quan); if (c.dui) { v(35, c.quan, .42); } duong(g, `M${x1 - 24} ${y1 - 6}h36q24 4 24 20h-62q-6 -12 2 -20Z`, c.giay, 6); }
+  }
   if (c.vay) { const x = c.xoe ? 108 : c.do === 'bao' || c.do === 'giap' ? 84 : 74, d = c.xoe || c.do === 'bao' || c.do === 'giap' ? -10 : -34, z = w * 12; duong(g, `M-56 -112L56 -112C70 -70 ${x} -50 ${x + z} ${d}Q0 ${d + 16} ${-x + z} ${d}C${-x} -50 -70 -70 -56 -112Z`, c.vay, 7); co(g, -26, -88, -34, -50, -40 + z, d - 4, 5, 'rgba(0,0,0,.28)'); co(g, 24, -88, 32, -50, 38 + z, d - 4, 5, 'rgba(0,0,0,.28)'); if (c.vien && c.do === 'bao') { co(g, 4, -88, 6, -50, 6 + z, d + 2, 13, c.vien); } }
   g.save(); g.translate(0, -90); g.rotate((p.nghieng || 0) + w * .03); g.translate(0, 90);
   const vaiY = -196 + tho * .5, tt = p.tayT || [.22, .1], tp = p.tayP || [.22, .1], dw = di ? w * .5 : 0;
