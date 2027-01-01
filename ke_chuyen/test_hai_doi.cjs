@@ -48,7 +48,8 @@ assert.ok(tuan.ev.some(e => e.hanh === 'ngoitua'), 'Chỉ dẫn ngồi tựa lư
 const namKhach = canhKhach.A.find(a => a.ten === 'Nam');
 assert.ok(namKhach.ev.some(e => e.hanh === 'ngoi_noi'), 'Thoại trong phòng khách phải dùng tư thế ngồi kèm cử chỉ nói');
 assert.equal(typeof KC.HD.ngoi_noi, 'function', 'Thiếu dáng ngồi thoại');
-assert.ok(tuan.ev.some(e => e.hanh === 'ngoi_noi'), 'Nhân vật đã ngồi phải giữ tư thế khi bắt đầu thoại');
+assert.equal(tuan.ev[tuan.ev.length - 1].hanh, 'ngoitua', 'Nhân vật đã ngồi phải giữ nguyên tư thế khi thoại tiếp');
+assert.ok(!tuan.ev.some(e => e.hanh === 'noi'), 'Thoại không được ghi đè tư thế ngồi thành đứng');
 const standSrc = `TÊN: Đứng thoại
 KIỂU: phim
 CẢNH: sân bay | Nam
