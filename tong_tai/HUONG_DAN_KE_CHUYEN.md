@@ -33,7 +33,7 @@ KỂ: Minh bỏ chạy khỏi căn phòng.
 - Nhận diện tên nhân vật được khai báo trong `VAI:`, ưu tiên cận cảnh nhân vật được nhắc đến; nếu có hai nhân vật thì ưu tiên cú máy đôi.
 - Nhận diện một số từ khóa cảm xúc và cử chỉ, sau đó ánh xạ về đúng bộ nét mặt/cử chỉ có sẵn.
 - Nhận diện một số đạo cụ có trong kho và hiển thị chúng như hình minh họa trong cú máy; với câu kể có động từ cầm/nắm phù hợp, có thể gắn đạo cụ vào tay nhân vật.
-- Nội dung di chuyển được dựng bằng hoạt ảnh bước chân và nội suy vị trí trong vùng đứng của bối cảnh; máy chưa tự tìm đường vòng qua bàn ghế hay vật cản.
+- Nội dung di chuyển được dựng bằng hoạt ảnh bước chân và nội suy vị trí trong vùng đứng của bối cảnh; camera tự lia theo nhân vật trong cú máy di chuyển. Máy chưa tự tìm đường vòng qua bàn ghế hay vật cản.
 - Kho đạo cụ có thêm `sổ kế toán`, `con dấu` và `camera giám sát`; các cách gọi như `sổ cái`, `dấu đỏ`, `mộc công ty`, `camera an ninh` cũng được nhận diện.
 - Với một số động từ đã hỗ trợ, máy dựng có thể dùng chuyển động bước vào, rời khỏi khung hình hoặc động tác tát.
 - Khi lời kể nhắc rõ tên hai nhân vật và hành động giữa họ (ví dụ `Lan bắt tay Minh` hoặc `Lan tát Minh`), máy có thể xác định chủ thể/đối tượng, điều chỉnh nét mặt và hướng nhìn tương ứng.
