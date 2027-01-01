@@ -9,6 +9,7 @@ Máy dựng tự phân tích nội dung sau `KỂ:` để chọn nhân vật, n�
 - Gọi đúng tên nhân vật trong `VAI:` để máy dựng lấy đúng nhân vật làm trọng tâm.
 - Nhắc tên đồ vật cụ thể trong câu kể để máy dựng thử chèn hình đồ vật tương ứng.
 - Câu kể có các cụm như `bước vào`, `bỏ chạy`, `tát` có thể kích hoạt chuyển động đã được hỗ trợ.
+- Các cụm `quỳ xuống`, `quỳ gối`, `khuỵu gối`, `cúi đầu`, `che miệng`, `ôm đầu`, `run rẩy`, `chỉ tay`, `đưa cho`, `giật lấy`, `bắt tay`, `nắm tay` và `ôm lấy` được ánh xạ sang cử chỉ/nét mặt hiện có; với tương tác hai người, máy ưu tiên dựng cả hai nhân vật trong cùng cú máy.
 - Dùng `HÌNH:` riêng khi cần chắc chắn một đạo cụ phải xuất hiện; đạo cụ nhận diện tự động chỉ là hỗ trợ.
 
 ## Ví dụ
@@ -30,6 +31,7 @@ KỂ: Minh bỏ chạy khỏi căn phòng.
 - Nhận diện một số từ khóa cảm xúc và cử chỉ, sau đó ánh xạ về đúng bộ nét mặt/cử chỉ có sẵn.
 - Nhận diện một số đạo cụ có trong kho và hiển thị chúng như hình minh họa trong cú máy.
 - Với một số động từ đã hỗ trợ, máy dựng có thể dùng chuyển động bước vào, rời khỏi khung hình hoặc động tác tát.
+- Khi lời kể nhắc rõ tên hai nhân vật và hành động giữa họ (ví dụ `Lan bắt tay Minh` hoặc `Lan tát Minh`), máy có thể xác định chủ thể/đối tượng, điều chỉnh nét mặt và hướng nhìn tương ứng.
 
 ## Giới hạn cần biết
 
