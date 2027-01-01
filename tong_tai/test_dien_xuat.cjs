@@ -8,6 +8,9 @@ const nguoi = fs.readFileSync('tong_tai/nhan_vat.js', 'utf8');
 assert.match(may, /'ngồi'\s*:\s*t\s*=>\s*\(\{\s*ngoi:\s*1\s*\}\)/);
 assert.match(may, /'đứng'\s*:\s*t\s*=>\s*\(\{\s*ngoi:\s*0/);
 assert.match(may, /const NOI_NGOI = new Set/);
+assert.match(may, /const NGOI_DIEM = \{/);
+assert.match(may, /phong_tong_tai: \[\[220, 1090, \.78\], \[2200, 1090, \.78\]\]/);
+assert.match(may, /!s\.P\[s\.ai\]\.cu\.includes\('ngồi'\)/);
 assert.match(may, /NOI_NGOI\.has\(c\.nen\)[\s\S]{0,100}p\.cu\.unshift\('ngồi'\)/);
 
 // Thoại không được xóa tư thế đã có; cử chỉ nói phải chạy đồng thời với tư thế.
@@ -26,4 +29,5 @@ assert.match(may, /if \(p\.nam \|\| d\.nam\)/);
 assert.match(nguoi, /if \(p\.ngoi\)\s*\{/);
 assert.match(nguoi, /Ghế và tư thế ngồi/);
 assert.match(nguoi, /kneeX = 78 \* sd/);
+assert.match(nguoi, /if \(!p\.anGhe\)/);
 console.log('OK: timeline giữ tư thế ngồi/nằm và renderer vẽ tư thế ngồi thực tế.');
