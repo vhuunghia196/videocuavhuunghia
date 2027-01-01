@@ -141,6 +141,8 @@ function dung(kb, dai) { // danh sách cú máy với giờ
     dung_.forEach((a, i) => { const sau = hai && i % 2; P[a] = { x: giua + (i - (sl - 1) / 2) * kc, y: V[2] - (sau ? 85 : 0), s: cs * (sau ? .92 : 1) }; }); nam.forEach(a => P[a] = { x: 450, y: 1000, s: .8, nam: 1 });
     ten.forEach(a => { const d = AI[c.vai[a]].e; P[a] = { ...P[a], ma: c.vai[a], e: c.co[a]?.e || (['khoc', 'cuoi', 'soc', 'gian', 'yeu'].includes(d) ? 'n' : d), cu: c.co[a]?.cu || [], vao: vao.includes(a) ? 1e9 : -9, ra: 1e9, tg: 0 }; if (nam.includes(a)) P[a].e = c.co[a].e || 'thuong'; });
     ten.forEach(a => { P[a].viTriDung = { x: P[a].x, y: P[a].y, s: P[a].s }; });
+    // Mặc định cả nhóm cùng ngồi trong phòng có nội thất phù hợp, không chỉ người đang thoại.
+    if (NOI_NGOI.has(c.nen)) ten.forEach((a, i) => { const p = P[a]; if (!p.nam && !p.cu.some(q => ['ngồi', 'đứng', 'nằm', 'quỳ'].includes(q))) p.cu.unshift('ngồi'); if (p.cu.includes('ngồi')) { const viTri = NGOI_DIEM[c.nen]?.[i]; if (viTri) Object.assign(p, { x: viTri[0], y: viTri[1], s: viTri[2], anGhe: 1 }); } });
     let truoc = null, dem = 0, moi = 1;
     const conDay = a => P[a] && P[a].vao < t && P[a].ra > t, ban = a => truoc && truoc !== a && conDay(truoc) ? truoc : ten.find(b => b !== a && conDay(b)); // người còn trong phòng để nói chuyện cùng
     const chup = nn => { const o = {}; for (const a of ten) { const p = P[a]; let nhin = nn && nn !== a ? nn : ban(a); const bx = nhin ? P[nhin].x : giua; o[a] = { ...p, lat: p.nam ? 0 : bx < p.x ? 1 : 0 }; } return o; };
