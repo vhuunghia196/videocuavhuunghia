@@ -145,7 +145,7 @@ function dung(kb, dai) { // danh sách cú máy với giờ
         const TU_THE = ['ngồi', 'đứng', 'nằm', 'quỳ'];
         const tuTheCu = p.cu.find(q => TU_THE.includes(q));
         const tuTheMoi = o.cu.find(q => TU_THE.includes(q));
-        p.cu = o.cu.length ? o.cu.slice() : tuTheCu ? [tuTheCu] : [];
+        p.cu = o.cu.length ? [...o.cu, ...(tuTheCu && !o.cu.some(q => TU_THE.includes(q)) ? [tuTheCu] : [])] : tuTheCu ? [tuTheCu] : [];
         if (!p.nam && !p.cu.some(q => TU_THE.includes(q)) && NOI_NGOI.has(c.nen)) p.cu.unshift('ngồi');
         p.tg = t; const manh = ['soc', 'gian', 'khoc'].includes(p.e); dem++;
         const kieu = moi || (dem % 7 === 0 && sl + nam.length > 2) ? 'toan' : p.e === 'soc' || p.e === 'khoc' ? ['can', 'trung'][dem % 2] : ['doi', 'trung', 'doi'][dem % 3]; if (p.e === 'soc') am(t, 'dau', .7); else if (o.cu.includes('chỉ tay')) am(t, 'vut_nhe', 1.2);
