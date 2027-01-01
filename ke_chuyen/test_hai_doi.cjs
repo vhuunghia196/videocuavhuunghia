@@ -39,6 +39,7 @@ CẢNH: phòng ngủ | Nam
 [Nam: nằm nghỉ]
 KỂ: Nam nằm xuống giường, không muốn nói thêm.
 `;
+KC.dat({ che: 'phim' }); // Bật đúng chế độ dựng phim như giao diện thực tế.
 const poseKb = KC.parse(poseSrc);
 assert.deepEqual(poseKb.bao, []);
 const poseTl = KC.build(poseKb);
