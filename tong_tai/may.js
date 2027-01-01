@@ -63,7 +63,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
-    const tat = nguoi.length > 1 && /(?:^|\\s)tát(?=\\s|[.,!?]|$)/u.test(s);
+    const tat = nguoi.length > 1 && /(?:^|\s)tát(?=\s|[.,!?]|$)/u.test(s);
     const hanhDongDoi = nguoi.length > 1 && /(bắt tay|nắm tay|ôm chầm|ôm lấy|kéo vào lòng)/.test(s);
     if (nguoi.length) {
       const chuThe = nguoi[0], doiTuong = nguoi[1];
