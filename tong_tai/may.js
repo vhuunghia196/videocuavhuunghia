@@ -24,13 +24,13 @@ const CU = { // cử chỉ: hàm theo giờ t, trả về dáng tay, thân
   'chỉ tay': t => ({ tayP: [tron(.3, 1.5, mem(t / .22)) + S_(t * 7) * .05, .08], nghieng: .05 }), 'che miệng': t => ({ tayP: [.75, 2.15], dau: -.04 }), 'nhìn tay': t => ({ tayP: [.75, 1.55], tayT: [.75, 1.55], dau: .07 }), 'đưa tay': t => ({ tayP: [tron(.3, 1.15, mem(t / .3)), .35] }), 'đút túi': t => ({ tayP: [.45, -1.2], tayT: [.45, -1.2] }), 'khoanh tay': t => ({ tayP: [.5, -1.8], tayT: [.5, -1.8], tayTruoc: 1 }), 'chống nạnh': t => ({ tayP: [1, -1.75], tayT: [1, -1.75] }), 'giơ tay': t => ({ tayP: [2.5 + S_(t * 8) * .12, .2], tayT: [2.5 - S_(t * 8) * .12, .2] }), 'ôm đầu': t => ({ tayP: [2.2, 1], tayT: [2.2, 1], dau: S_(t * 22) * .02 }), 'cúi chào': t => ({ nghieng: mem(t / .4) * .27, dau: .1 }), 'quỳ': t => ({ quy: mem(t / .3) }), 'nằm': t => ({ nam: 1 }), 'run': t => ({ rung: 1 }), 'nói': t => ({}) };
 const NOI_NGOI = new Set(['phong_tong_tai', 'biet_thu_trong', 'phong_hop', 'phong_benh_vip', 'quan_ca_phe', 'phong_co_dau', 'khue_phong', 'sanh_tiec', 'hieu_thuoc_nam', 'cu/van_phong_trong', 'cu/ky_tuc_xa', 'cu/phong_tro_dai', 'cu/phong_tro_dai_dem', 'cu/lop_hoc', 'cu/thu_vien', 'cu/bep_nha', 'cu/bep_quan', 'cu/quan_an_dai', 'cu/quan_tra_sua', 'cu/ngan_hang', 'cu/xom_tro']);
 const NGOI_DIEM = { // Tọa độ ghế/sofa có sẵn trong ảnh nền: [x, chân, tỷ lệ]. Không dùng vùng sàn đứng cho nhân vật ngồi.
-  phong_tong_tai: [[220, 1090, .78], [2200, 1090, .78]],
-  biet_thu_trong: [[300, 1100, .78], [2110, 1100, .78]],
+  phong_tong_tai: [[150, 1090, .68], [380, 1090, .68]],
+  biet_thu_trong: [[270, 1100, .68], [500, 1100, .68]],
   phong_hop: [[820, 1120, .66], [1080, 1120, .66], [1360, 1120, .66], [1620, 1120, .66]],
   phong_benh_vip: [[2070, 1120, .76]],
   phong_co_dau: [[1210, 1100, .72]],
   khue_phong: [[1210, 1100, .80]],
-  quan_ca_phe: [[320, 1130, .72], [850, 1130, .72], [1500, 1130, .72], [2100, 1130, .72]]
+  quan_ca_phe: [[300, 1130, .68], [520, 1130, .68], [1460, 1130, .68], [1680, 1130, .68]]
 };
 const NOI_TAY = [t => ({ tayP: [.75 + S_(t * 6) * .12, .95 + S_(t * 6 + 1) * .15] }), t => ({ tayP: [.55, 1.25 + S_(t * 5) * .18], tayT: [.45, .6] }), t => ({ tayT: [.7 + S_(t * 5) * .1, .8], tayP: [.7 - S_(t * 5) * .1, .8] })];
 const GIONG = { dhs_nam: 'Hải Đăng', dhs_nu: 'Trúc Ly', dhs_nam_nha: 'Hải Đăng', dhs_nu_nha: 'Trúc Ly', ban_cung_phong: 'Quốc Tuấn', tu_van_vien: 'Minh Đức', chu_quan: 'Phạm Tuyên', bo_que: 'Thanh Bình', tong_tai: 'Thiện Minh', thieu_gia: 'Hải Đăng', chang_re: 'Quốc Tuấn', tro_ly: 'Minh Đức', ve_si: 'Phạm Tuyên', quan_gia: 'Xuân Vĩnh', lao_gia: 'Thanh Bình', bac_si: 'Minh Đức', dai_ca: 'Phạm Tuyên', nu_ngheo: 'Ngọc Huyền', nu_lot_xac: 'Ngọc Huyền', co_dau: 'Ngọc Huyền', tra_xanh: 'Trúc Ly', nu_tong_tai: 'Thùy Dung', me_chong: 'Thục Đoan', bao_mau: 'Quỳnh Anh', y_ta: 'Ngọc Trân', me_que: 'Đoan Trang', be_trai: 'Quỳnh Anh', be_gai: 'Quỳnh Anh', than_y: 'Quốc Tuấn', su_phu: 'Thanh Bình', chien_than: 'Thiện Minh', sat_thu: 'Phạm Tuyên', bao_ve: 'Adam bựa', co_hang_xom: 'Mỹ Duyên', ong_hang_xom: 'Xuân Vĩnh', hoang_de: 'Phạm Tuyên', hoang_hau: 'Kim Thanh', vuong_gia: 'Thiện Minh', tieu_thu: 'Ngọc Trân', quy_phi: 'Đoan Trang', cung_nu: 'Thục Đoan', thai_giam: 'Adam bựa', tuong_quan: 'Xuân Vĩnh', thai_tu: 'Hải Đăng' };
