@@ -20,7 +20,9 @@ const TIENG = { cong_biet_thu_mua: 'mua', cua_khach_san: 'pho', 'cu/pho_viet': '
 const MAT = [['soc', ['sốc', 'hoảng', 'giật mình', 'sợ', 'kinh ngạc']], ['gian', ['giận', 'tức', 'quát', 'gằn', 'độc ác']], ['khoc', ['khóc', 'đau', 'nức nở']], ['vua', ['vênh', 'nhếch', 'khinh', 'kiêu', 'mỉa', 'đắc ý']], ['cuoi', ['cười', 'vui']], ['lanh', ['lạnh', 'nghiêm']], ['ngo', ['ngơ', 'khó hiểu', 'ngạc nhiên']], ['thuong', ['ái ngại', 'lo', 'buồn', 'thương']], ['yeu', ['yêu', 'xao xuyến', 'dịu dàng']], ['n', ['bình thường']]];
 const S_ = Math.sin;
 const CU = { // cử chỉ: hàm theo giờ t, trả về dáng tay, thân
+  'ngồi': t => ({ ngoi: 1 }), 'đứng': t => ({ ngoi: 0, nam: 0, quy: 0 }),
   'chỉ tay': t => ({ tayP: [tron(.3, 1.5, mem(t / .22)) + S_(t * 7) * .05, .08], nghieng: .05 }), 'che miệng': t => ({ tayP: [.75, 2.15], dau: -.04 }), 'nhìn tay': t => ({ tayP: [.75, 1.55], tayT: [.75, 1.55], dau: .07 }), 'đưa tay': t => ({ tayP: [tron(.3, 1.15, mem(t / .3)), .35] }), 'đút túi': t => ({ tayP: [.45, -1.2], tayT: [.45, -1.2] }), 'khoanh tay': t => ({ tayP: [.5, -1.8], tayT: [.5, -1.8], tayTruoc: 1 }), 'chống nạnh': t => ({ tayP: [1, -1.75], tayT: [1, -1.75] }), 'giơ tay': t => ({ tayP: [2.5 + S_(t * 8) * .12, .2], tayT: [2.5 - S_(t * 8) * .12, .2] }), 'ôm đầu': t => ({ tayP: [2.2, 1], tayT: [2.2, 1], dau: S_(t * 22) * .02 }), 'cúi chào': t => ({ nghieng: mem(t / .4) * .27, dau: .1 }), 'quỳ': t => ({ quy: mem(t / .3) }), 'nằm': t => ({ nam: 1 }), 'run': t => ({ rung: 1 }), 'nói': t => ({}) };
+const NOI_NGOI = new Set(['phong_tong_tai', 'biet_thu_trong', 'phong_hop', 'phong_benh_vip', 'quan_ca_phe', 'phong_co_dau', 'khue_phong', 'sanh_tiec', 'hieu_thuoc_nam', 'cu/van_phong_trong', 'cu/ky_tuc_xa', 'cu/phong_tro_dai', 'cu/phong_tro_dai_dem', 'cu/lop_hoc', 'cu/thu_vien', 'cu/bep_nha', 'cu/bep_quan', 'cu/quan_an_dai', 'cu/quan_tra_sua', 'cu/ngan_hang', 'cu/xom_tro']);
 const NOI_TAY = [t => ({ tayP: [.75 + S_(t * 6) * .12, .95 + S_(t * 6 + 1) * .15] }), t => ({ tayP: [.55, 1.25 + S_(t * 5) * .18], tayT: [.45, .6] }), t => ({ tayT: [.7 + S_(t * 5) * .1, .8], tayP: [.7 - S_(t * 5) * .1, .8] })];
 const GIONG = { dhs_nam: 'Hải Đăng', dhs_nu: 'Trúc Ly', dhs_nam_nha: 'Hải Đăng', dhs_nu_nha: 'Trúc Ly', ban_cung_phong: 'Quốc Tuấn', tu_van_vien: 'Minh Đức', chu_quan: 'Phạm Tuyên', bo_que: 'Thanh Bình', tong_tai: 'Thiện Minh', thieu_gia: 'Hải Đăng', chang_re: 'Quốc Tuấn', tro_ly: 'Minh Đức', ve_si: 'Phạm Tuyên', quan_gia: 'Xuân Vĩnh', lao_gia: 'Thanh Bình', bac_si: 'Minh Đức', dai_ca: 'Phạm Tuyên', nu_ngheo: 'Ngọc Huyền', nu_lot_xac: 'Ngọc Huyền', co_dau: 'Ngọc Huyền', tra_xanh: 'Trúc Ly', nu_tong_tai: 'Thùy Dung', me_chong: 'Thục Đoan', bao_mau: 'Quỳnh Anh', y_ta: 'Ngọc Trân', me_que: 'Đoan Trang', be_trai: 'Quỳnh Anh', be_gai: 'Quỳnh Anh', than_y: 'Quốc Tuấn', su_phu: 'Thanh Bình', chien_than: 'Thiện Minh', sat_thu: 'Phạm Tuyên', bao_ve: 'Adam bựa', co_hang_xom: 'Mỹ Duyên', ong_hang_xom: 'Xuân Vĩnh', hoang_de: 'Phạm Tuyên', hoang_hau: 'Kim Thanh', vuong_gia: 'Thiện Minh', tieu_thu: 'Ngọc Trân', quy_phi: 'Đoan Trang', cung_nu: 'Thục Đoan', thai_giam: 'Adam bựa', tuong_quan: 'Xuân Vĩnh', thai_tu: 'Hải Đăng' };
 const maVai = s => { s = bo(s); let b = null, d = 0; for (const [, L] of KHO) for (const [ma, ten] of L) { const n = bo(ten); if (n === s) return ma; const k = n.startsWith(s) || s.startsWith(n) || n.includes(s) ? s.length : 0; if (k > d) { d = k; b = ma; } } return b; };
@@ -48,7 +50,10 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (/(buồn|thất vọng|lo lắng|sợ hãi)/.test(s)) e = 'thuong';
     else if (/(ngạc nhiên|ngơ ngác|khó hiểu)/.test(s)) e = 'ngo';
     let cu = [];
-    if (/che miệng/.test(s)) cu = ['che miệng'];
+    if (/(?:ngồi|ngồi xuống|ngồi tựa|ngồi trên ghế|ngồi xuống sofa)/.test(s) && !/(?:không ngồi|chưa ngồi)/.test(s)) cu = ['ngồi'];
+    else if (/(?:nằm|nằm xuống|nằm nghỉ|nằm trên giường|nằm trên sofa)/.test(s) && !/(?:không nằm|chưa nằm)/.test(s)) cu = ['nằm'];
+    else if (/(?:đứng dậy|đứng lên|bật dậy)/.test(s)) cu = ['đứng'];
+    else if (/che miệng/.test(s)) cu = ['che miệng'];
     else if (/ôm đầu/.test(s)) cu = ['ôm đầu'];
     else if (/(quỳ xuống|quỳ gối|khuỵu gối)/.test(s)) cu = ['quỳ'];
     else if (/(cúi đầu|cúi mặt)/.test(s)) cu = ['cúi chào'];
@@ -136,7 +141,13 @@ function dung(kb, dai) { // danh sách cú máy với giờ
     c.muc.forEach((o, oi) => {
       const p = o.ai && P[o.ai], d = o.i !== undefined ? dai[o.i] : 0, sau = c.muc[oi + 1], q = c.muc.slice(0, oi).reverse().find(z => z.k === 'noi' && z.ai !== o.ai);
       if (o.k === 'noi') {
-        if (o.e) p.e = o.e; p.cu = o.cu.length ? o.cu : p.nam ? [] : p.cu.includes('quỳ') ? ['quỳ'] : []; p.tg = t; const manh = ['soc', 'gian', 'khoc'].includes(p.e); dem++;
+        if (o.e) p.e = o.e;
+        const TU_THE = ['ngồi', 'đứng', 'nằm', 'quỳ'];
+        const tuTheCu = p.cu.find(q => TU_THE.includes(q));
+        const tuTheMoi = o.cu.find(q => TU_THE.includes(q));
+        p.cu = o.cu.length ? o.cu.slice() : tuTheCu ? [tuTheCu] : [];
+        if (!p.nam && !p.cu.some(q => TU_THE.includes(q)) && NOI_NGOI.has(c.nen)) p.cu.unshift('ngồi');
+        p.tg = t; const manh = ['soc', 'gian', 'khoc'].includes(p.e); dem++;
         const kieu = moi || (dem % 7 === 0 && sl + nam.length > 2) ? 'toan' : p.e === 'soc' || p.e === 'khoc' ? ['can', 'trung'][dem % 2] : ['doi', 'trung', 'doi'][dem % 3]; if (p.e === 'soc') am(t, 'dau', .7); else if (o.cu.includes('chỉ tay')) am(t, 'vut_nhe', 1.2);
         tl.noi.push({ i: o.i, t: t + .12 }); them(d + .3, { k: 'noi', ai: o.ai, voi: ban(o.ai), i: o.i, kieu, dem, hinh: o.hinh, chu: o.chu }); truoc = o.ai;
       } else if (o.k === 'ke') {
@@ -223,7 +234,7 @@ function quay(s, t) { // chọn khung: tính theo phần người chiếm trong 
 }
 function ngvai(g, s, a, t) { // một người trong cú máy
   const p = s.P[a], u = t - s.t0; if (!(s.k === 'ke' && a === s.ai) && (p.vao > t + .001 || p.ra + 1 < t) || !thay(s, a)) return; const lang = s.k !== 'ke1' && s.k !== 'vao' && (s.i === undefined || s.k === 'ke' || s.ai !== a), e = !lang || s.k === 'mat' || s.k === 'tat' || (s.k === 'ke' && s.ai === a) || (s.k === 'ra' && s.ai === a) ? p.e : p.e === 'cuoi' ? 'n' : p.e === 'soc' ? (s.k === 'ke' ? 'thuong' : t - p.tg > 5 ? 'ngo' : 'soc') : p.e, noi = (s.k === 'noi' && s.ai === a) || (s.k === 'ke1' && p.noi), m = noi ? kep((ENV[Math.floor(t * 60)] || 0) * 1.05) : 0; let d = {}, x = XX(s, a), y = cap(s) ? s.sanY : p.y, cs = cap(s) ? s.cs : p.s;
-  if (noi && !p.cu.filter(q => q !== 'nói').length) d = NOI_TAY[s.dem % 3](t); for (const q of p.cu) d = { ...d, ...CU[q](t - p.tg) }; let di = 0;
+  if (noi && !p.cu.some(q => !['nói', 'ngồi', 'đứng', 'nằm'].includes(q))) d = NOI_TAY[s.dem % 3](t); for (const q of p.cu) d = { ...d, ...CU[q](t - p.tg) }; let di = 0;
   if (s.k === 'vao' && s.ai === a) { const v = mem(u / .85); x = XX(s, a) + (1 - v) * (p.lat ? 520 : -520); di = v < 1 ? 13 : 0; d = {}; } if (s.k === 'ra' && s.ai === a) { x = XX(s, a) + mem(u) * (p.x > s.giua ? 700 : -700); di = 13; }
   if (s.k === 'tat') { if (a === s.ai) d = u < .3 ? { tayP: [tron(.3, 2.3, mem(u / .3)), .5], nghieng: -.08 } : { tayP: [tron(2.3, 1.1, mem((u - .3) / .12)), tron(.5, .2, mem((u - .3) / .12))], nghieng: tron(-.08, .16, mem((u - .3) / .12)) }; else if (a === s.voi && u > .42) { const v = mem((u - .42) / .12); d = { dau: -.42 * v + .2 * mem((u - .9) / .4), nghieng: -.16 * v, tayP: [.5, 2.3 * v] }; } }
   if (s.diChuyen && s.diChuyen.ai === a) {
@@ -233,7 +244,7 @@ function ngvai(g, s, a, t) { // một người trong cú máy
   if (d.rung) x += S_(t * 50) * 3;
   const cam = p.camDo && DO[p.camDo.hinh] ? (g, angle) => { g.rotate(angle + .28); g.scale(.23, .23); DO[p.camDo.hinh](g, p.camDo.chu, u); } : null;
   const o = { x, y, s: cs, e, m, t: t + p.x * .013, lat: p.lat, di, cam, ...d };
-  if (p.nam) { g.save(); g.translate(440, 700); g.rotate(-1.3); g.translate(0, 326 * .8); nguoi(g, p.ma, { ...o, x: 0, y: 0, s: .8, bay: 1, lat: 0, tayP: [.2, .1], tayT: [.2, .1] }); g.restore(); duong(g, 'M560 662C700 640 860 690 992 748L1010 862C860 884 690 866 580 838C556 780 548 720 560 662Z', '#f4f7fb', 8); co(g, 640, 700, 760, 726, 900, 744, 6, '#b9c4d2'); co(g, 650, 790, 780, 814, 910, 812, 6, '#b9c4d2'); return; }
+  if (p.nam || d.nam) { g.save(); g.translate(440, 700); g.rotate(-1.3); g.translate(0, 326 * .8); nguoi(g, p.ma, { ...o, x: 0, y: 0, s: .8, bay: 1, lat: 0, tayP: [.2, .1], tayT: [.2, .1] }); g.restore(); duong(g, 'M560 662C700 640 860 690 992 748L1010 862C860 884 690 866 580 838C556 780 548 720 560 662Z', '#f4f7fb', 8); co(g, 640, 700, 760, 726, 900, 744, 6, '#b9c4d2'); co(g, 650, 790, 780, 814, 910, 812, 6, '#b9c4d2'); return; }
   if (d.quy) { g.save(); g.beginPath(); g.rect(x - 400, 0, 800, y + 10); g.clip(); nguoi(g, p.ma, { ...o, y: y + 60 * cs * d.quy }); g.restore(); } else nguoi(g, p.ma, o);
   if (p.do_) { g.save(); g.globalAlpha = .55; g.translate(x + (p.lat ? 54 : -54) * cs, y - 304 * cs); g.scale(cs / 1.3, cs / 1.3); for (let i = 0; i < 4; i++) elip(g, -16 + i * 11, -14, 5, 17, '#e0485a'); elip(g, 0, 12, 21, 15, '#e0485a'); g.restore(); }
 }
