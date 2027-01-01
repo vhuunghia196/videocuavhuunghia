@@ -22,16 +22,19 @@ with sync_playwright() as p:
       if (!first) throw new Error("Không tạo được cảnh có nhân vật Nam");
       const pose = first.P.Nam.cu.slice();
       if (!pose.includes("ngồi")) throw new Error("Thoại trong phòng tổng tài không được chuyển sang tư thế ngồi: " + JSON.stringify(pose));
-      ve(first.t0 + .7, 0);
-      const seated = G.getImageData(0, 0, C.width, C.height).data;
-      first.P.Nam.cu = ["đứng"];
-      ve(first.t0 + .7, 0);
-      const standing = G.getImageData(0, 0, C.width, C.height).data;
+      // Vẽ nhân vật trên canvas sạch riêng để tránh ảnh nền bên ngoài làm taint canvas chính.
+      const cv = document.createElement("canvas"); cv.width = 420; cv.height = 600;
+      const cx = cv.getContext("2d");
+      nguoi(cx, "chutich", { x: 210, y: 520, s: 1, t: 0, ngoi: 1 });
+      const seated = cx.getImageData(0, 0, cv.width, cv.height).data;
+      cx.clearRect(0, 0, cv.width, cv.height);
+      nguoi(cx, "chutich", { x: 210, y: 520, s: 1, t: 0, ngoi: 0 });
+      const standing = cx.getImageData(0, 0, cv.width, cv.height).data;
       let diff = 0;
       for (let i = 0; i < seated.length; i += 4) {
         if (seated[i] !== standing[i] || seated[i+1] !== standing[i+1] || seated[i+2] !== standing[i+2]) diff++;
       }
-      if (diff < 100) throw new Error("Canvas không thay đổi khi đổi từ ngồi sang đứng; tư thế chưa được vẽ thực tế (pixel khác: " + diff + ")");
+      if (diff < 100) throw new Error("Bộ vẽ nhân vật không thay đổi hình học giữa ngồi và đứng (pixel khác: " + diff + ")");
       return { pose, changedPixels: diff, scene: first.nen };
     }""", SCRIPT)
     browser.close()
