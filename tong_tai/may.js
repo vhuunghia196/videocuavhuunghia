@@ -50,20 +50,30 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     let cu = [];
     if (/che miệng/.test(s)) cu = ['che miệng'];
     else if (/ôm đầu/.test(s)) cu = ['ôm đầu'];
+    else if (/(quỳ xuống|quỳ gối|khuỵu gối)/.test(s)) cu = ['quỳ'];
+    else if (/(ngã xuống|nằm gục|đổ gục|gục xuống)/.test(s)) cu = ['nằm'];
+    else if (/(cúi đầu|cúi mặt)/.test(s)) cu = ['cúi chào'];
     else if (/(chỉ vào|chỉ tay|trỏ vào)/.test(s)) cu = ['chỉ tay'];
     else if (/(run rẩy|bàn tay run|tay run)/.test(s)) cu = ['run'];
     else if (/(nhặt lên|cầm|lấy ra|mở|lật xem|nhìn xuống|nhìn vào|rút điện thoại)/.test(s)) cu = ['nhìn tay'];
-    else if (/(đưa cho|đặt xuống|đẩy về phía|giơ lên|trao cho|giật lấy|nắm lấy|kéo|chụp ảnh|giằng co)/.test(s)) cu = ['đưa tay'];
+    else if (/(đưa cho|đặt xuống|đẩy về phía|giơ lên|trao cho|giật lấy|nắm lấy|kéo|chụp ảnh|giằng co|bắt tay|nắm tay|vỗ vai)/.test(s)) cu = ['đưa tay'];
     else if (/khoanh tay/.test(s)) cu = ['khoanh tay'];
     else if (/chống nạnh/.test(s)) cu = ['chống nạnh'];
     else if (/đút túi/.test(s)) cu = ['đút túi'];
-    if (e || cu.length) nguoi.forEach((p, i) => { if (i === 0) { if (e) p.e = e; p.cu = cu; } });
     const doVat = ['điện thoại cũ', 'điện thoại', 'tin nhắn', 'cuộc gọi', 'phong bì', 'tập hồ sơ', 'hồ sơ', 'giấy tờ', 'biên bản', 'danh sách', 'bức ảnh', 'ảnh', 'tờ giấy', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'đèn pin', 'hộp quà'];
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
-    const tat = nguoi.length > 1 && /(?:^|\s)tát(?=\s|[.,!?]|$)/u.test(s);
-    return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0, tat: tat ? 1 : 0 };
+    const tat = nguoi.length > 1 && /(?:^|\\s)tát(?=\\s|[.,!?]|$)/u.test(s);
+    const hanhDongDoi = nguoi.length > 1 && /(bắt tay|nắm tay|ôm chầm|ôm lấy|kéo vào lòng)/.test(s);
+    if (nguoi.length) {
+      const chuThe = nguoi[0], doiTuong = nguoi[1];
+      if (e) chuThe.e = e;
+      if (cu.length) chuThe.cu = cu;
+      if (tat && doiTuong) { chuThe.e = 'gian'; doiTuong.e = 'soc'; }
+      else if (hanhDongDoi && doiTuong) { chuThe.e = chuThe.e || 'yeu'; doiTuong.e = doiTuong.e || 'yeu'; chuThe.cu = ['đưa tay']; doiTuong.cu = ['đưa tay']; }
+    }
+    return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0, tat: tat ? 1 : 0, hanhDongDoi: hanhDongDoi ? 1 : 0 };
   };
   const tachCauKe = text => (text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text]).map(x => x.trim()).filter(Boolean);
   const them = o => { if (!c && ['chu', 'xoay', 'ke1'].includes(o.k)) { cho.push(o); return; } if (!c) { kb.bao.push('Có câu nằm trước dòng CẢNH'); c = { nen: 'biet_thu_trong', muc: [], vai: { ...vai }, co: {} }; kb.canh.push(c); } c.muc.push(o); };
