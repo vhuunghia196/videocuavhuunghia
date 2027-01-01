@@ -257,7 +257,30 @@ function ve_(t, ng) { t = Math.max(0, Math.min(t, TL.T - .001)); const s = TL.cu
   if (s.hinh && DO[s.hinh] && !Object.values(s.P).some(p => p.camDo && p.camDo.hinh === s.hinh)) { G.resetTransform(); G.save(); const w = Math.min(280, W * .26), h = w * 1.08, x = W - w / 2 - Math.min(30, W * .03), y = H * .72; G.globalAlpha = .94; G.fillStyle = 'rgba(255,253,246,.94)'; G.strokeStyle = 'rgba(35,31,42,.72)'; G.lineWidth = 7; G.shadowColor = 'rgba(0,0,0,.28)'; G.shadowBlur = 22; G.beginPath(); G.roundRect(x - w / 2, y - h / 2, w, h, 24); G.fill(); G.shadowBlur = 0; G.stroke(); G.save(); G.translate(x, y - 8); G.scale(w / 560, w / 560); DO[s.hinh](G, s.chu, u); G.restore(); G.restore(); }
   G.resetTransform(); if (s.nen === 'cong_biet_thu_mua') mua(t); if (s.k === 'ke') viem(.62); if (s.k === 'mat' || (s.k === 'tat' && u > .42 && u < 1) || (s.k === 'noi' && s.kieu !== 'toan' && ['soc', 'gian'].includes(s.P[s.ai].e) && u < .55)) vach(t, .6);
   if (s.moi && u < .22) { G.fillStyle = `rgba(255,255,255,${1 - u / .22})`; G.fillRect(0, 0, W, H); } if (s.chu) dau(s.chu, W / 2, NG ? 150 : 430, u - .25, '#d3222f', NG ? 84 : 100);
-  if (s.k === 'ket') { const c = kep((u - .25) / .35); G.fillStyle = `rgba(12,10,26,${c * .7})`; G.fillRect(0, 0, W, H); G.save(); G.globalAlpha = c; s.s.forEach((x, i) => { let z = i ? (NG ? 54 : 52) : (NG ? 92 : 82); G.font = CHU(z); const w = G.measureText(x).width; if (w > W * .9) z *= W * .9 / w; vien(G, x, W / 2, H * .45 + i * (NG ? 110 : 120), z, i ? '#fff' : '#ffd93b', z * .2); }); G.restore(); }
+  if (s.k === 'ket') {
+    const c = kep((u - .25) / .35);
+    G.fillStyle = `rgba(12,10,26,${c * .76})`; G.fillRect(0, 0, W, H);
+    G.save(); G.globalAlpha = c;
+    const z = NG ? 68 : 64, maxW = W * .88, lines = [];
+    G.font = CHU(z);
+    for (const text of s.s) {
+      let line = '';
+      for (const word of text.split(/\\s+/)) {
+        const test = line ? line + ' ' + word : word;
+        if (line && G.measureText(test).width > maxW) { lines.push(line); line = word; }
+        else line = test;
+      }
+      if (line) lines.push(line);
+    }
+    const lineH = z * 1.34, startY = H * .45 - (lines.length - 1) * lineH / 2;
+    lines.forEach((line, i) => {
+      let size = z; G.font = CHU(size);
+      const width = G.measureText(line).width;
+      if (width > maxW) size *= maxW / width;
+      vien(G, line, W / 2, startY + i * lineH, size, i === 0 ? '#ffd93b' : '#fff', size * .22);
+    });
+    G.restore();
+  }
   if (KB.ten.trim() && !VU) { G.save(); const z = NG ? 30 : 38; G.font = CHU(z); const w = G.measureText(KB.ten).width + 56, x = NG ? 40 + w / 2 : W / 2, y = NG ? 62 : 200; G.fillStyle = 'rgba(18,14,12,.78)'; G.beginPath(); G.roundRect(x - w / 2, y - z, w, z * 2, z); G.fill(); vien(G, KB.ten, x, y + 2, z, "#ffd93b", .1); G.restore(); } phude(t);
 }
 let DUONG = n => n.startsWith('cu/') ? `../ke_chuyen/nen/${n.slice(3)}.jpg` : `nen/${n}.jpg`;
