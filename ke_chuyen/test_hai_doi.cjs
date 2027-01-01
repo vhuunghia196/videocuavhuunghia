@@ -28,4 +28,23 @@ for (const invalid of ['NỢ TRÁI: -200000001','HỌC TRÁI: 130%','TIỀN TRÁ
 }
 const cu = KC.parse(fs.readFileSync('ke_chuyen/MAU_CA_XOM.txt','utf8'));
 assert.ok(KC.build(cu).shots.every(s=>!s.hai));
+// Kiểm tra chỉ dẫn diễn xuất được giữ thành tư thế trong toàn bộ lời thoại.
+const poseSrc = `TÊN: Thử tư thế
+KIỂU: phim
+CẢNH: phòng khách | Nam, Tuấn
+[Tuấn: ngồi tựa lưng]
+Tuấn: Cậu về muộn thế?
+Nam: Tớ vừa tan làm.
+CẢNH: phòng ngủ | Nam
+[Nam: nằm nghỉ]
+KỂ: Nam nằm xuống giường, không muốn nói thêm.
+`;
+const poseKb = KC.parse(poseSrc);
+assert.deepEqual(poseKb.bao, []);
+const poseTl = KC.build(poseKb);
+const canhKhach = poseTl.canh[0], tuan = canhKhach.A.find(a => a.ten === 'Tuấn');
+assert.ok(tuan.ev.some(e => e.hanh === 'ngoitua'), 'Chỉ dẫn ngồi tựa lưng phải vào timeline');
+assert.ok(tuan.ev.some(e => e.hanh === 'ngoi'), 'Nhân vật thoại trong phòng khách phải tự chuyển sang tư thế ngồi');
+const canhNgu = poseTl.canh[1], nam = canhNgu.A.find(a => a.ten === 'Nam');
+assert.ok(nam.ev.some(e => e.hanh === 'nam' || e.hanh === 'ngu'), 'Chỉ dẫn nằm phải vào timeline');
 console.log('Hai cuộc đời OK');
