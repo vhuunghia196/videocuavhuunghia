@@ -51,7 +51,6 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     if (/che miệng/.test(s)) cu = ['che miệng'];
     else if (/ôm đầu/.test(s)) cu = ['ôm đầu'];
     else if (/(quỳ xuống|quỳ gối|khuỵu gối)/.test(s)) cu = ['quỳ'];
-    else if (/(ngã xuống|nằm gục|đổ gục|gục xuống)/.test(s)) cu = ['nằm'];
     else if (/(cúi đầu|cúi mặt)/.test(s)) cu = ['cúi chào'];
     else if (/(chỉ vào|chỉ tay|trỏ vào)/.test(s)) cu = ['chỉ tay'];
     else if (/(run rẩy|bàn tay run|tay run)/.test(s)) cu = ['run'];
