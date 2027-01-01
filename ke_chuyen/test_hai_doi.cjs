@@ -45,7 +45,17 @@ const poseTl = KC.build(poseKb);
 const canhKhach = poseTl.canh[0], tuan = canhKhach.A.find(a => a.ten === 'Tuấn');
 assert.ok(tuan.ev.some(e => e.hanh === 'ngoitua'), 'Chỉ dẫn ngồi tựa lưng phải vào timeline');
 const namKhach = canhKhach.A.find(a => a.ten === 'Nam');
-assert.ok(namKhach.ev.some(e => e.hanh === 'ngoi'), 'Nhân vật thoại trong phòng khách phải tự chuyển sang tư thế ngồi');
+assert.ok(namKhach.ev.some(e => e.hanh === 'ngoi_noi'), 'Thoại trong phòng khách phải dùng tư thế ngồi kèm cử chỉ nói');
+assert.equal(typeof KC.HD.ngoi_noi, 'function', 'Thiếu dáng ngồi thoại');
+assert.ok(tuan.ev.some(e => e.hanh === 'ngoi_noi'), 'Nhân vật đã ngồi phải giữ tư thế khi bắt đầu thoại');
+const standSrc = `TÊN: Đứng thoại
+KIỂU: phim
+CẢNH: sân bay | Nam
+[ Nam: đứng ]
+Nam: Tôi sẽ đi ngay.
+`;
+const standTl = KC.build(KC.parse(standSrc));
+assert.ok(standTl.canh[0].A[0].ev.some(e => e.hanh === 'dung'), 'Chỉ dẫn đứng rõ ràng phải được giữ');
 const canhNgu = poseTl.canh[1], nam = canhNgu.A.find(a => a.ten === 'Nam');
 assert.ok(nam.ev.some(e => e.hanh === 'nam' || e.hanh === 'ngu'), 'Chỉ dẫn nằm phải vào timeline');
 console.log('Hai cuộc đời OK');
