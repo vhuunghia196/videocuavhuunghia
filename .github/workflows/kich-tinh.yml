@@ -66,8 +66,44 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           JOB_ID: ${{ inputs.job_id }}
         run: |
-          mkdir -p out; [ -f out/info.json ] || echo '{"ok": false, "loai": "kich_tinh", "error": "Máy dựng bị dừng giữa chừng."}' > out/info.json
-          TAG="kt-$JOB_ID"; ASSETS="out/info.json"
-          if grep -q '"ok": true' out/info.json; then ASSETS="$ASSETS $(ls out/*.mp4 out/bia_*.jpg)"; fi
+          set -euo pipefail
+          mkdir -p out
+          [ -f out/info.json ] || echo '{"ok": false, "loai": "kich_tinh", "error": "Máy dựng bị dừng giữa chừng."}' > out/info.json
+          TAG="kt-$JOB_ID"
+
+          # Tạo release rỗng trước; tải từng tệp riêng để lỗi 408 không làm mất toàn bộ lượt dựng.
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" $ASSETS --title "$TAG" --notes-file out/info.json --prerelease
+          gh release create "$TAG" --title "$TAG" --notes-file out/info.json --prerelease
+
+          upload_retry() {
+            local asset="$1"
+            local attempt
+            for attempt in 1 2 3 4 5; do
+              echo "Tải lên $asset (lần $attempt/5)"
+              if gh release upload "$TAG" "$asset" --clobber; then
+                return 0
+              fi
+              if [ "$attempt" -lt 5 ]; then
+                sleep $((attempt * 10))
+              fi
+            done
+            echo "::error::Không thể tải lên $asset sau 5 lần thử."
+            return 1
+          }
+
+          if grep -q '"ok": true' out/info.json; then
+            shopt -s nullglob
+            videos=(out/*.mp4)
+            covers=(out/bia_*.jpg)
+            if [ "${#videos[@]}" -eq 0 ]; then
+              echo "::error::Dựng báo thành công nhưng không tìm thấy tệp MP4."
+              exit 1
+            fi
+            for asset in "${videos[@]}" "${covers[@]}"; do
+              upload_retry "$asset"
+            done
+          fi
+
+          # Đưa info.json lên cuối để phía giao diện chỉ thấy trạng thái thành công
+          # sau khi toàn bộ video và ảnh bìa đã được tải xong.
+          upload_retry out/info.json
