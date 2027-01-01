@@ -501,7 +501,10 @@ function build(kb, dai, nhip) { let vatCu = null;
     if (Pm && k > 2) { const mo = A.filter(a => c.y.some((y, i) => i < 1 && (y.truoc || []).some(d => d.mo === 1 && d.ai === a.ten))); mo.forEach(a => { a.x += (a.x < N.fx ? -1 : 1) * 95; }); if (mo.length) { const lech = A.reduce((z, a) => z + a.x, 0) / k - N.fx; A.forEach(a => { a.x -= lech; }); } } // người bị quên đứng tách ra
     cs.A = A; tl.canh.push(cs); const tim_ = x => A.find(a => a.ten === x); if (ci && !c.cat) { am('vut', t0 - .2, .8); t += .3; }
     let truocShot = null;
-    const dat = (d, luc) => { const a = d.ai && tim_(d.ai); if (a && d.mo != null) (a.mo = a.mo || []).push({ t: luc - t0 < .7 ? t0 - 9 : luc, v: d.mo }); if (!a || !(d.hanh || d.cam)) return; const cu = a.ev[a.ev.length - 1]; const h = d.hanh || (GIU.has(cu.hanh) || Q && DI[cu.hanh] ? cu.hanh : 'dung');
+    const dat = (d, luc) => { const a = d.ai && tim_(d.ai); if (a && d.mo != null) (a.mo = a.mo || []).push({ t: luc - t0 < .7 ? t0 - 9 : luc, v: d.mo }); if (!a || !(d.hanh || d.cam)) return; const cu = a.ev[a.ev.length - 1]; let h = d.hanh || (GIU.has(cu.hanh) || Q && DI[cu.hanh] ? cu.hanh : 'dung');
+      // Trong nội thất, thoại mặc định không được kéo nhân vật khỏi tư thế ngồi.
+      // Giữ cử chỉ nói chuyện nhưng dùng bộ khớp ngồi; chỉ áp dụng cho thoại tự động, không ghi đè chỉ dẫn hành động rõ ràng.
+      if (h === 'noi' && Pm && new Set(['phong_khach', 'phong_ngu', 'phong_tro_dai', 'xom_tro', 'van_phong', 'quan_an', 'tra_da', 'bep_nha', 'nha_que', 'nha_que_tet', 'lop_hoc', 'lop_tieng_viet', 'ngan_hang', 'benh_vien', 'thu_vien', 'han_goshiwon', 'han_phong_tro', 'han_ky_tuc_xa', 'han_lop_hoc', 'han_ngan_hang']).has(c.nen)) h = 'ngoi_noi';
       if (h === 'vao') { a.ev.forEach(e => e.an = 1); for (let s = 0; s < 4; s++) am('buoc', luc + s * .3, .6); } if (h === 'ra') { a.ra = luc; for (let s = 0; s < 4; s++) am('buoc', luc + s * .3, .6); }
       a.ev.push({ t: luc, hanh: h, cam: d.cam || (d.hanh ? (cu.cam === 'khoc' ? 'buon' : cu.cam) : 'thuong'), ...(d.huong ? { huong: d.huong } : {}) });
       if (h === 'goidien' && cu.hanh !== 'goidien') am('chuong', luc - .1, .7); if (h === 'demtien' || h === 'duatien') am('tien', luc + .25, .8); if (h === 'motu') am('tu', luc + .3, .9); if (h === 'giatminh') am('boong', luc, .5); if (h === 'ruabat') am('nuoc', luc, .5); if (h === 'vac' || h === 'lamviec') am('may', luc + .3, .5); if (h === 'keovali') am('vali', luc, .5); if (h === 'doc' || h === 'hoc') am('giay', luc + .15, .7);
@@ -627,7 +630,7 @@ const VE_VAT = {
 
 /* ================= DÁNG ĐIỆU ================= */
 const GOC = { aF: [14, 24], aB: [-14, -4], l1: [10, 6], l2: [-10, -6], hip: 0, lean: 0, tilt: 0, look: 1, ly: 0, dx: 0, dy: 0 };
-const GIU = new Set(['xemdt', 'ngoidt', 'nam', 'namdt', 'namdoc', 'ngoitua', 'nhat', 'datxe', 'goidien', 'hoc', 'an', 'ngoi', 'ruabat', 'vac', 'lamviec', 'keovali', 'guc', 'om', 'doc', 'demtien', 'khoanhtay', 'chongnanh', 'ra', 'quet', 'dapxe', 'laixe', 'phoido', 'nauan', 'uong', 'uongts', 'ngu', 'maytinh', 'cheo', 'dungtau', 'dayxe', 'bungkhay', 'xepvali', 'motulanh', 'viet']), DI = { dibo: 250, dapxe: 330, laixe: 430, dayxe: 150, keovalidi: 290, chay: 540, datxedi: 170 }; // px mỗi giây khi đi trong cảnh
+const GIU = new Set(['xemdt', 'ngoidt', 'nam', 'namdt', 'namdoc', 'ngoitua', 'ngoi_noi', 'nhat', 'datxe', 'goidien', 'hoc', 'an', 'ngoi', 'ruabat', 'vac', 'lamviec', 'keovali', 'guc', 'om', 'doc', 'demtien', 'khoanhtay', 'chongnanh', 'ra', 'quet', 'dapxe', 'laixe', 'phoido', 'nauan', 'uong', 'uongts', 'ngu', 'maytinh', 'cheo', 'dungtau', 'dayxe', 'bungkhay', 'xepvali', 'motulanh', 'viet']), DI = { dibo: 250, dapxe: 330, laixe: 430, dayxe: 150, keovalidi: 290, chay: 540, datxedi: 170 }; // px mỗi giây khi đi trong cảnh
 const NGOI = { hip: 104, l1: [82, 3], l2: [72, -5] };
 const s_ = (f, p = 0) => Math.sin(T * f + p);
 const buoc = v => { const a = Math.sin(T * v) * 30, c = Math.cos(T * v); return { l1: [a, a - Math.max(0, -c) * 34], l2: [-a, -a - Math.max(0, c) * 34], dy: -Math.abs(Math.sin(T * v)) * 8, aF: [-a * .8, -a * .8 + 16], aB: [a * .8, a * .8 + 12] }; };
@@ -646,6 +649,7 @@ const HD = {
   motulanh: u => voi({ lean: 9, tilt: 8, ly: 10, tulanh: ez((u - .15) / .5) }, [96, -206 + s_(2.4) * 6], null), viet: () => voi({ ...NGOI, ghe: 1, ly: 13, tilt: 11, lean: 7, do: 'but' }, [92 + s_(6) * 7, -124 + s_(9) * 4], [70, -118]),
   dung: () => ({}), nghe: () => ({ tilt: s_(1.6) * 3 }),
   noi: (u, w, sd) => { const k = sd % 3; return k == 0 ? { aF: [38 + w * 22, 112 + s_(4.2) * 14 + w * 16] } : k == 1 ? { aF: [30 + w * 14, 96 + s_(3.6) * 16], aB: [-30 - w * 12, 34 + s_(3.6, 1) * 12] } : { aF: [58 + w * 14, 128 + s_(3.2) * 12], lean: 5 }; },
+  ngoi_noi: (u, w, sd) => ({ ...NGOI, ...HD.noi(u, w, sd), ghe: 1 }),
   vay: () => ({ aF: [124, 166 + s_(11) * 22] }), cuidau: () => ({ tilt: 15, ly: 13, look: .6, lean: 7, aF: [6, 4], aB: [-6, 2] }),
   khoc: () => ({ aF: [62, 168 + s_(7) * 5], tilt: 12, ly: 11, lean: 6, dy: Math.abs(s_(5)) * 4 }), omdau: () => ({ aF: [112, 214], aB: [-112, -214], tilt: 6, lean: 4 }),
   goidien: () => ({ aF: [50, 172], do: 'dien_thoai' }), xemdt: () => ({ aF: [26, 146 + s_(.9) * 3], aB: [18, 138], tilt: 15, ly: 14, look: .25, do: 'dt_xem' }),
