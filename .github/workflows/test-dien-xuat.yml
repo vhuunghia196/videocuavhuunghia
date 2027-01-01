@@ -1,0 +1,23 @@
+name: Kiem tra dien xuat nhan vat
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ke_chuyen/may_dien.js"
+      - "ke_chuyen/test_hai_doi.cjs"
+      - "web/src/ke_chuyen.html"
+      - ".github/workflows/test-dien-xuat.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Kiem tra cu phap
+        run: node --check ke_chuyen/may_dien.js
+      - name: Kiem tra timeline va tu the
+        run: node ke_chuyen/test_hai_doi.cjs
