@@ -8,7 +8,7 @@ Máy dựng tự phân tích nội dung sau `KỂ:` để chọn nhân vật, n�
 - Khi có nhiều hành động nối tiếp, tách thành nhiều câu hoặc nhiều dòng `KỂ:`.
 - Gọi đúng tên nhân vật trong `VAI:` để máy dựng lấy đúng nhân vật làm trọng tâm.
 - Nhắc tên đồ vật cụ thể trong câu kể để máy dựng thử chèn hình đồ vật tương ứng.
-- Câu kể có các cụm `bước vào`, `bỏ chạy`, `tát` có thể kích hoạt chuyển động đã được hỗ trợ.
+- Cả `KỂ:` trong chế độ thoại thông thường và chế độ `KIỂU: một người kể` đều phân tích lời kể để kích hoạt hành động; các cụm `bước vào`, `bỏ chạy`, `tát` có thể kích hoạt chuyển động đã được hỗ trợ.
 - Các cụm `bước tới`, `bước đến`, `đi tới`, `đi đến`, `tiến lại gần`, `chạy tới`, `chạy đến`, `băng qua` hoặc `đi về phía` có thể khiến nhân vật di chuyển trong không gian cảnh; khi câu kể nhắc hai nhân vật, nhân vật chủ thể sẽ tiến về phía người còn lại.
 - Khi lời kể mô tả nhân vật `cầm`, `nhặt`, `lấy`, `rút`, `giơ`, `đưa`, `trao`, `nắm` hoặc `xách` một đạo cụ nhận diện được, đạo cụ có thể được gắn vào bàn tay nhân vật thay vì chỉ xuất hiện như hình minh họa bên cạnh.
 - Cụm `đặt xuống`, `buông`, `thả ra` hoặc `trả lại` kết thúc trạng thái cầm đạo cụ.
