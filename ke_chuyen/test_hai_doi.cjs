@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 global.window = global;
 require('./may_dien.js');
+for (const h of ['nam', 'namdt', 'namdoc', 'ngoitua', 'nhat']) assert.equal(typeof KC.HD[h], 'function', `Thiếu tư thế/hành động ${h}`);
 const web = fs.readFileSync('web/src/ke_chuyen.html', 'utf8');
 const src = web.split('const MAU_DOI = `')[1].split('`;')[0];
 const kb = KC.parse(src);
