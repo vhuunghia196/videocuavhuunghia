@@ -22,6 +22,7 @@ with sync_playwright() as p:
       if (!first) throw new Error("Không tạo được cảnh có nhân vật Nam");
       const pose = first.P.Nam.cu.slice();
       if (!pose.includes("ngồi")) throw new Error("Thoại trong phòng tổng tài không được chuyển sang tư thế ngồi: " + JSON.stringify(pose));
+      if (first.P.Nam.x !== 220 || !first.P.Nam.anGhe) throw new Error("Nhân vật ngồi không khớp sofa trong ảnh phòng tổng tài: " + JSON.stringify({x:first.P.Nam.x, anGhe:first.P.Nam.anGhe}));
       // Vẽ nhân vật trên canvas sạch riêng để tránh ảnh nền bên ngoài làm taint canvas chính.
       const cv = document.createElement("canvas"); cv.width = 420; cv.height = 600;
       const cx = cv.getContext("2d");
@@ -35,7 +36,7 @@ with sync_playwright() as p:
         if (seated[i] !== standing[i] || seated[i+1] !== standing[i+1] || seated[i+2] !== standing[i+2]) diff++;
       }
       if (diff < 100) throw new Error("Bộ vẽ nhân vật không thay đổi hình học giữa ngồi và đứng (pixel khác: " + diff + ")");
-      return { pose, changedPixels: diff, scene: first.nen };
+      return { pose, changedPixels: diff, scene: first.nen, x: first.P.Nam.x, anGhe: first.P.Nam.anGhe };
     }""", SCRIPT)
     narrator = page.evaluate("""script => {
       const kb = doc(script);
@@ -43,7 +44,7 @@ with sync_playwright() as p:
       const tl = dung(kb, [3.2]);
       const first = tl.cu.find(s => s.P && s.P.Nam);
       if (!first) throw new Error("Chế độ một người kể không tạo được nhân vật Nam");
-      return { pose: first.P.Nam.cu.slice(), scene: first.nen };
+      return { pose: first.P.Nam.cu.slice(), scene: first.nen, x: first.P.Nam.x, anGhe: first.P.Nam.anGhe };
     }""", """KIỂU: một người kể
 VAI: Nam = tong_tai
 CẢNH: phòng tổng tài
@@ -52,6 +53,8 @@ KỂ: Nam nhìn ra cửa kính, suy nghĩ về chuyện vừa xảy ra.
 """)
     if "ngồi" not in narrator["pose"]:
         raise RuntimeError("Chế độ một người kể vẫn để nhân vật đứng trong phòng có chỗ ngồi: " + str(narrator))
+    if narrator["x"] != 220 or not narrator["anGhe"]:
+        raise RuntimeError("Nhân vật kể chuyện chưa được đặt vào sofa nền: " + str(narrator))
     browser.close()
     if errors:
         raise RuntimeError("Lỗi JavaScript trong trình duyệt: " + "; ".join(errors))
