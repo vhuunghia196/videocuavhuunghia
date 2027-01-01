@@ -84,9 +84,12 @@ function nguoi(g, ten, p) {
   if (c.balo) { duong(g, 'M-92 -196Q-92 -214 -70 -214L70 -214Q92 -214 92 -196L88 -92Q86 -80 72 -80L-72 -80Q-86 -80 -88 -92Z', c.balo, 7); duong(g, 'M-20 -214Q0 -240 20 -214', 0, 8); }
   // Ghế và tư thế ngồi: đùi hướng ra trước, cẳng chân thả xuống; không dùng dáng chân đứng mặc định.
   if (p.ngoi) {
-    duong(g, 'M-82 -92L-82 -212Q-82 -226 -68 -226L-52 -226L-52 -104L82 -104L82 -88L-82 -88Z', '#8b5e3c', 8);
-    duong(g, 'M-70 -88L-78 0M70 -88L78 0', 0, 12, '#68452f');
-    duong(g, 'M-70 -88L-78 0M70 -88L78 0', 0, 6, '#b17a4b');
+    // Chỉ vẽ ghế bổ sung khi ảnh nền không có ghế/sofa đã được căn tọa độ.
+    if (!p.anGhe) {
+      duong(g, 'M-82 -92L-82 -212Q-82 -226 -68 -226L-52 -226L-52 -104L82 -104L82 -88L-82 -88Z', '#8b5e3c', 8);
+      duong(g, 'M-70 -88L-78 0M70 -88L78 0', 0, 12, '#68452f');
+      duong(g, 'M-70 -88L-78 0M70 -88L78 0', 0, 6, '#b17a4b');
+    }
     for (const sd of [-1, 1]) {
       const hipX = 22 * sd * bung, kneeX = 78 * sd * bung, ankleX = 82 * sd * bung;
       co(g, hipX, -100, (hipX + kneeX) / 2, -112, kneeX, -96, 42, DEN);
