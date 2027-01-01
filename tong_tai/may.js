@@ -62,12 +62,12 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
-    const tat = nguoi.length > 1 && /\btát\b/.test(s);
+    const tat = nguoi.length > 1 && /(?:^|\s)tát(?=\s|[.,!?]|$)/u.test(s);
     return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0, tat: tat ? 1 : 0 };
   };
   const tachCauKe = text => (text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text]).map(x => x.trim()).filter(Boolean);
   const them = o => { if (!c && ['chu', 'xoay', 'ke1'].includes(o.k)) { cho.push(o); return; } if (!c) { kb.bao.push('Có câu nằm trước dòng CẢNH'); c = { nen: 'biet_thu_trong', muc: [], vai: { ...vai }, co: {} }; kb.canh.push(c); } c.muc.push(o); };
-  const noi = (o, loi) => { const h = loi.match(/\s*\|\s*HÌNH\s*:\s*([^(|]+?)\s*(?:\(([^)]*)\))?\s*$/i); if (h) { o.hinh = doKT(h[1]); o.chu = h[2]; loi = loi.slice(0, h.index).trim(); } if (o.k === 'ke') { const a = phanTichKe(loi); o.nguoi = a.nguoi; if (!o.hinh) o.hinh = a.hinh; if (!o.chu) o.chu = a.chu; o.vao = a.vao; o.ra = a.ra; } o.i = kb.loi.length; kb.loi.push({ ai: o.ai || 'ke', ke: o.k === 'ke' ? 1 : 0, giong: o.ai ? giongCua(o.ai, vai[o.ai]) : 'Minh Đức', loi: loi.replace(/\.\.\./g, ',').replace(/^\s*,/, '').trim(), hien: loi }); them(o); };
+  const noi = (o, loi) => { const h = loi.match(/\s*\|\s*HÌNH\s*:\s*([^(|]+?)\s*(?:\(([^)]*)\))?\s*$/i); if (h) { o.hinh = doKT(h[1]); o.chu = h[2]; loi = loi.slice(0, h.index).trim(); } if (o.k === 'ke') { const a = phanTichKe(loi); o.nguoi = a.nguoi; if (!o.hinh) o.hinh = a.hinh; if (!o.chu) o.chu = a.chu; o.vao = a.vao; o.ra = a.ra; o.tat = a.tat; } o.i = kb.loi.length; kb.loi.push({ ai: o.ai || 'ke', ke: o.k === 'ke' ? 1 : 0, giong: o.ai ? giongCua(o.ai, vai[o.ai]) : 'Minh Đức', loi: loi.replace(/\.\.\./g, ',').replace(/^\s*,/, '').trim(), hien: loi }); them(o); };
   s.split(/\r?\n/).forEach((l, n) => {
     l = l.trim().replace(/^(?:[-•–]|\d+[.)])\s+/, ''); if (!l || l.startsWith('#') || /^[-=_]{3,}$/.test(l)) return; let m;
     if (m = l.match(/^TÊN\s*:\s*(.+)/i)) kb.ten = m[1]; else if (m = l.match(/^NHẠC\s*:\s*(.+)/i)) { if (c) c.nhac = m[1].trim(); else kb.nhac = m[1].trim(); }
