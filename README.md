@@ -198,7 +198,7 @@ Lần lượt là mã, tên hiện ra, các cách gọi trong kịch bản, rồ
 
 **Thêm cử chỉ:** thêm một dòng vào `CUCHI` trong `anime/dien_vien.js`, ghi vị trí hai bàn tay và độ nghiêng của thân, đầu.
 
-**Hành động người que trong phim kể chuyện:** khai báo từ khóa trong `HANH` và tư thế tương ứng trong `HD` tại `ke_chuyen/may_dien.js`. Máy hiện hỗ trợ ngồi ghế, ngồi tựa lưng, ngồi gục, nằm nghỉ/nằm trên sofa, nằm đọc sách, nằm dùng điện thoại, ngủ trên giường, đứng dậy, cúi nhặt đồ và nhiều hoạt động đời thường khác. Viết hành động trong ngoặc vuông ngay trước lời thoại/lời kể, ví dụ `[Nam: ngồi tựa lưng]` hoặc `[Nam: nằm đọc sách]`; chuyển động được giữ trong cảnh và chuyển tư thế mượt khi sang hành động kế tiếp.
+**Hành động người que trong phim kể chuyện:** khai báo từ khóa trong `HANH` và tư thế tương ứng trong `HD` tại `ke_chuyen/may_dien.js`. Máy hiện hỗ trợ ngồi ghế, ngồi tựa lưng, ngồi gục, nằm nghỉ, nằm đọc sách, nằm dùng điện thoại, ngủ trên giường, đứng dậy, cúi nhặt đồ và nhiều hoạt động đời thường khác. Viết hành động trong ngoặc vuông ngay trước lời thoại/lời kể, ví dụ `[Nam: ngồi tựa lưng]` hoặc `[Nam: nằm đọc sách]`; chuyển động được giữ trong cảnh và chuyển tư thế mượt khi sang hành động kế tiếp.
 
 **Vẽ thử:** điện thoại và máy Mac tự vẽ ngay trên trang. Máy tính Windows, Linux thì máy chủ vẽ giúp (`.github/workflows/xem-thu.yml`), vì bộ vẽ 3D làm đơ máy yếu.
 
