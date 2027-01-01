@@ -13,6 +13,8 @@ assert.match(may, /phong_tong_tai: \[\[220, 1090, \.78\], \[2200, 1090, \.78\]\]
 assert.match(may, /!s\.P\[s\.ai\]\.cu\.includes\('ngồi'\)/);
 assert.match(may, /NOI_NGOI\.has\(c\.nen\)[\s\S]{0,100}p\.cu\.unshift\('ngồi'\)/);
 
+assert.match(may, /Mặc định cả nhóm cùng ngồi trong phòng có nội thất phù hợp/);
+assert.match(may, /if \(p\.cu\.includes\('ngồi'\)\) \{ const viTri = NGOI_DIEM/);
 // Thoại không được xóa tư thế đã có; cử chỉ nói phải chạy đồng thời với tư thế.
 assert.match(may, /const tuTheCu = p\.cu\.find/);
 assert.match(may, /TU_THE\.includes\(q\)[\s\S]{0,180}tuTheCu/);
