@@ -265,7 +265,7 @@ function ve_(t, ng) { t = Math.max(0, Math.min(t, TL.T - .001)); const s = TL.cu
     G.font = CHU(z);
     for (const text of s.s) {
       let line = '';
-      for (const word of text.split(/\\s+/)) {
+      for (const word of text.split(/\s+/)) {
         const test = line ? line + ' ' + word : word;
         if (line && G.measureText(test).width > maxW) { lines.push(line); line = word; }
         else line = test;
