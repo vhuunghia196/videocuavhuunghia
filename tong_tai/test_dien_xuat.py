@@ -37,6 +37,21 @@ with sync_playwright() as p:
       if (diff < 100) throw new Error("Bộ vẽ nhân vật không thay đổi hình học giữa ngồi và đứng (pixel khác: " + diff + ")");
       return { pose, changedPixels: diff, scene: first.nen };
     }""", SCRIPT)
+    narrator = page.evaluate("""script => {
+      const kb = doc(script);
+      if (kb.kieu !== "ke") throw new Error("Kịch bản kiểm tra không vào chế độ một người kể");
+      const tl = dung(kb, [3.2]);
+      const first = tl.cu.find(s => s.P && s.P.Nam);
+      if (!first) throw new Error("Chế độ một người kể không tạo được nhân vật Nam");
+      return { pose: first.P.Nam.cu.slice(), scene: first.nen };
+    }""", """KIỂU: một người kể
+VAI: Nam = tong_tai
+CẢNH: phòng tổng tài
+CÓ: Nam
+KỂ: Nam nhìn ra cửa kính, suy nghĩ về chuyện vừa xảy ra.
+""")
+    if "ngồi" not in narrator["pose"]:
+        raise RuntimeError("Chế độ một người kể vẫn để nhân vật đứng trong phòng có chỗ ngồi: " + str(narrator))
     browser.close()
     if errors:
         raise RuntimeError("Lỗi JavaScript trong trình duyệt: " + "; ".join(errors))
