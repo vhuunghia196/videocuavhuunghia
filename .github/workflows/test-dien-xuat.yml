@@ -9,6 +9,7 @@ on:
       - "tong_tai/may.js"
       - "tong_tai/nhan_vat.js"
       - "tong_tai/test_dien_xuat.cjs"
+      - "tong_tai/test_dien_xuat.py"
       - ".github/workflows/test-dien-xuat.yml"
   workflow_dispatch:
 
@@ -20,6 +21,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cai Playwright
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
       - name: Kiem tra cu phap
         run: |
           node --check ke_chuyen/may_dien.js
@@ -29,3 +37,5 @@ jobs:
         run: |
           node ke_chuyen/test_hai_doi.cjs
           node tong_tai/test_dien_xuat.cjs
+      - name: Kiem tra hinh ve thuc te tren canvas
+        run: python tong_tai/test_dien_xuat.py
