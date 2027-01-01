@@ -59,7 +59,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (/khoanh tay/.test(s)) cu = ['khoanh tay'];
     else if (/chống nạnh/.test(s)) cu = ['chống nạnh'];
     else if (/đút túi/.test(s)) cu = ['đút túi'];
-    const doVat = ['điện thoại cũ', 'điện thoại', 'tin nhắn', 'cuộc gọi', 'phong bì', 'tập hồ sơ', 'hồ sơ', 'giấy tờ', 'biên bản', 'danh sách', 'bức ảnh', 'ảnh', 'tờ giấy', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'đèn pin', 'hộp quà'];
+    const doVat = ['điện thoại cũ', 'điện thoại', 'tin nhắn', 'cuộc gọi', 'phong bì', 'tập hồ sơ', 'hồ sơ', 'giấy tờ', 'biên bản', 'danh sách', 'bức ảnh', 'ảnh', 'tờ giấy', 'vali', 'USB', 'thẻ đen', 'tiền', 'ô tô', 'xe máy', 'chìa khóa', 'máy tính', 'đồng hồ', 'quyển sách', 'túi xách', 'cốc nước', 'đèn pin', 'hộp quà', 'sổ kế toán', 'con dấu', 'camera giám sát'];
     const vat = doVat.find(x => s.includes(bo(x)) && doKT(x));
     const vao = nguoi.length && /(bước vào|đi vào|tiến vào|bước tới|xuất hiện trước mặt)/.test(s);
     const ra = nguoi.length && /(bỏ chạy|chạy ra|lao ra ngoài|rời khỏi|bước ra ngoài|đi khỏi)/.test(s);
