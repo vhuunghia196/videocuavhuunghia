@@ -6,6 +6,9 @@ on:
       - "ke_chuyen/may_dien.js"
       - "ke_chuyen/test_hai_doi.cjs"
       - "web/src/ke_chuyen.html"
+      - "tong_tai/may.js"
+      - "tong_tai/nhan_vat.js"
+      - "tong_tai/test_dien_xuat.cjs"
       - ".github/workflows/test-dien-xuat.yml"
   workflow_dispatch:
 
@@ -18,6 +21,11 @@ jobs:
         with:
           node-version: "22"
       - name: Kiem tra cu phap
-        run: node --check ke_chuyen/may_dien.js
+        run: |
+          node --check ke_chuyen/may_dien.js
+          node --check tong_tai/may.js
+          node --check tong_tai/nhan_vat.js
       - name: Kiem tra timeline va tu the
-        run: node ke_chuyen/test_hai_doi.cjs
+        run: |
+          node ke_chuyen/test_hai_doi.cjs
+          node tong_tai/test_dien_xuat.cjs
