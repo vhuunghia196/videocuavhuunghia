@@ -22,7 +22,7 @@ with sync_playwright() as p:
       if (!first) throw new Error("Không tạo được cảnh có nhân vật Nam");
       const pose = first.P.Nam.cu.slice();
       if (!pose.includes("ngồi")) throw new Error("Thoại trong phòng tổng tài không được chuyển sang tư thế ngồi: " + JSON.stringify(pose));
-      if (first.P.Nam.x !== 220 || !first.P.Nam.anGhe) throw new Error("Nhân vật ngồi không khớp sofa trong ảnh phòng tổng tài: " + JSON.stringify({x:first.P.Nam.x, anGhe:first.P.Nam.anGhe}));
+      if (first.P.Nam.x !== 150 || !first.P.Nam.anGhe) throw new Error("Nhân vật ngồi không khớp sofa trong ảnh phòng tổng tài: " + JSON.stringify({x:first.P.Nam.x, anGhe:first.P.Nam.anGhe}));
       // Vẽ nhân vật trên canvas sạch riêng để tránh ảnh nền bên ngoài làm taint canvas chính.
       const cv = document.createElement("canvas"); cv.width = 420; cv.height = 600;
       const cx = cv.getContext("2d");
@@ -53,7 +53,7 @@ CÓ: Nam; Lan
 Nam: Chúng ta cần nói chuyện.
 Lan: Tôi đang nghe đây.
 """)
-    for ten, x in (("nam", 220), ("lan", 2200)):
+    for ten, x in (("nam", 150), ("lan", 380)):
         if "ngồi" not in pair[ten]["pose"] or pair[ten]["x"] != x or not pair[ten]["anGhe"]:
             raise RuntimeError("Nhân vật " + ten + " chưa khớp sofa nền: " + str(pair))
 
@@ -72,7 +72,7 @@ KỂ: Nam nhìn ra cửa kính, suy nghĩ về chuyện vừa xảy ra.
 """)
     if "ngồi" not in narrator["pose"]:
         raise RuntimeError("Chế độ một người kể vẫn để nhân vật đứng trong phòng có chỗ ngồi: " + str(narrator))
-    if narrator["x"] != 220 or not narrator["anGhe"]:
+    if narrator["x"] != 150 or not narrator["anGhe"]:
         raise RuntimeError("Nhân vật kể chuyện chưa được đặt vào sofa nền: " + str(narrator))
     browser.close()
     if errors:
