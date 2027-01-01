@@ -37,3 +37,11 @@ KỂ: Minh bỏ chạy khỏi căn phòng.
 ## Giới hạn cần biết
 
 Máy dựng hiện dùng nhân vật hoạt hình 2D và kho đạo cụ có sẵn. Các hành động như mở khóa, cầm nắm chính xác một món đồ, giằng co phức tạp, lái xe, chạy đuổi hoặc tương tác vật lý nhiều bước chưa được diễn hoạt đầy đủ chỉ bằng lời kể. Với những đoạn đó, hãy chia thành nhiều nhịp kể ngắn, thêm `HÌNH:` cho vật chứng quan trọng và dùng các lệnh `VÀO:`, `RA:`, hoặc lệnh hành động đã hỗ trợ khi phù hợp. Không nên viết một câu kể dài rồi kỳ vọng máy tự dựng thành một chuỗi hành động điện ảnh hoàn chỉnh.
+
+
+## Bộ bối cảnh và đạo cụ văn phòng kế toán
+
+- `phòng kế toán`, `văn phòng kế toán`, `phòng tài chính`, `phòng kiểm toán`, `phòng chứng từ` dùng nền văn phòng có sẵn trong kho; `phòng lưu trữ`, `kho hồ sơ`, `kho chứng từ` dùng nền kho hàng.
+- Đạo cụ kế toán mới: `máy in`, `máy scan`, `máy tính cầm tay`, `tủ hồ sơ`, `thùng hồ sơ`, `hóa đơn`, `phiếu thu`, `phiếu chi`, `bảng đối chiếu`, `két sắt`, `bút ký`, `kẹp giấy`.
+- Lời kể có các hành động `đối chiếu`, `kiểm tra sổ`, `so sánh số liệu`, `rà soát`, `kiểm đếm`, `ghi sổ`, `ký tên`, `nhập số liệu` sẽ ưu tiên dáng `nhìn tay`; các hành động `đóng dấu`, `in hóa đơn`, `scan tài liệu`, `xếp hồ sơ`, `cất hồ sơ` sẽ ưu tiên dáng `đưa tay`. Đây là hoạt cảnh minh họa bằng cử chỉ hiện có, không mô phỏng chính xác thao tác ngón tay.
+- Có thể gọi đạo cụ bằng `HÌNH: hóa đơn`, `HÌNH: phiếu thu`, `HÌNH: máy in`, `HÌNH: tủ hồ sơ`...; tên đồ vật trong `HÌNH:` phải khớp kho đạo cụ.
