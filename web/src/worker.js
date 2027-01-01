@@ -258,18 +258,21 @@ async function phSaveUser(env, list, sha, message) {
 
 // ---------- trạng thái một video ----------
 async function status(env, id, loai = 'job', wf = WF) {
-  const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
-  if (rel) {
-    let info = {};
-    try { info = JSON.parse(rel.body || '{}'); } catch (e) { info = {}; }
-    const mp4 = (rel.assets || []).find(a => a.name.endsWith('.mp4'));
-    if (info.ok && mp4) return { state: 'xong', info, name: mp4.name };
-    return { state: 'loi', error: info.error || 'Máy dựng báo lỗi.' };
-  }
-  const runs = await ghJson(env, `/actions/workflows/${wf}/runs?per_page=20`);
+  // Kiểm tra Actions trước Release: workflow tạo Release rỗng trước rồi mới tải MP4.
+  // Nếu đọc Release trước, giao diện sẽ hiểu nhầm Release chưa có MP4 là dựng thất bại
+  // và dừng polling dù job vẫn đang chạy.
+  const runs = await ghJson(env, `/actions/workflows/${wf}/runs?per_page=50`);
   const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === `${loai} ${id}`);
-  if (!run) return { state: 'cho' };
-  if (run.status === 'completed' && run.conclusion !== 'success') {
+
+  if (run && run.status !== 'completed') {
+    return {
+      state: run.status === 'queued' ? 'cho' : 'dang',
+      url: run.html_url,
+      since: run.run_started_at || run.created_at
+    };
+  }
+
+  if (run && run.status === 'completed' && run.conclusion !== 'success') {
     // máy chưa chạy bước nào = GitHub chặn tài khoản (thường do thanh toán), không phải lỗi phần mềm
     const js = await ghJson(env, `/actions/runs/${run.id}/jobs`);
     if (js && js.jobs && js.jobs.length && js.jobs.every(j => j.conclusion === 'failure' && !(j.steps || []).length))
@@ -278,7 +281,35 @@ async function status(env, id, loai = 'job', wf = WF) {
       ? 'GitHub Actions không chạy được (kho riêng tư cần thanh toán, hãy đặt kho ở chế độ Public).'
       : 'Máy dựng gặp lỗi. Mở mục Actions trên GitHub để xem chi tiết.', url: run.html_url };
   }
-  return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since: run.run_started_at || run.created_at };
+
+  const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
+  if (rel) {
+    let info = {};
+    try { info = JSON.parse(rel.body || '{}'); } catch (e) { info = {}; }
+    const mp4 = (rel.assets || []).find(a => a.name.endsWith('.mp4'));
+    if (info.ok && mp4) return { state: 'xong', info, name: mp4.name };
+    if (run && run.conclusion === 'success') {
+      return {
+        state: 'loi',
+        error: info.ok
+          ? 'GitHub Actions đã chạy xong nhưng Release chưa có tệp MP4. Hãy mở Actions để kiểm tra bước Đưa phim lên.'
+          : (info.error || 'Release không có trạng thái dựng thành công.'),
+        url: run.html_url
+      };
+    }
+    // Không thấy run tương ứng nhưng Release đã xuất hiện: có thể đang đồng bộ metadata.
+    return { state: 'dang', since: run && (run.run_started_at || run.created_at) };
+  }
+
+  if (run && run.status === 'completed' && run.conclusion === 'success') {
+    return {
+      state: 'loi',
+      error: 'GitHub Actions báo thành công nhưng chưa tìm thấy Release của phim. Hãy mở Actions để kiểm tra bước Đưa phim lên.',
+      url: run.html_url
+    };
+  }
+  if (!run) return { state: 'cho' };
+  return { state: 'dang', url: run.html_url, since: run.run_started_at || run.created_at };
 }
 
 async function videoProxy(req, env, id, dl, loai = 'job') {
