@@ -110,6 +110,7 @@ def doc_giong(loi, work):
                     p2 = os.path.join(work, f'g{i:03d}_{len(f)}.wav')
                     try:
                         tts.save(tts.infer(chu, voice=giong_cua[i]), p2)
+                        p2 = tang_nhip_giong(p2)
                         if co_tieng(p2): f.append(p2)
                         else: break
                     except Exception: break
