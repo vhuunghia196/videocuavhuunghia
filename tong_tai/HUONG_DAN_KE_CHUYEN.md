@@ -13,6 +13,8 @@ Máy dựng tự phân tích nội dung sau `KỂ:` để chọn nhân vật, n�
 - Khi lời kể mô tả nhân vật `cầm`, `nhặt`, `lấy`, `rút`, `giơ`, `đưa`, `trao`, `nắm` hoặc `xách` một đạo cụ nhận diện được, đạo cụ có thể được gắn vào bàn tay nhân vật thay vì chỉ xuất hiện như hình minh họa bên cạnh.
 - Cụm `đặt xuống`, `buông`, `thả ra` hoặc `trả lại` kết thúc trạng thái cầm đạo cụ.
 - Các cụm `quỳ xuống`, `quỳ gối`, `khuỵu gối`, `cúi đầu`, `che miệng`, `ôm đầu`, `run rẩy`, `chỉ tay`, `đưa cho`, `giật lấy`, `bắt tay`, `nắm tay` và `ôm lấy` được ánh xạ sang cử chỉ/nét mặt hiện có; với tương tác hai người, máy ưu tiên dựng cả hai nhân vật trong cùng cú máy.
+- Các cụm `ngồi`, `ngồi xuống`, `ngồi trên ghế`, `ngồi tựa lưng`, `nằm`, `nằm nghỉ`, `nằm trên giường`, `đứng dậy` được nhận diện thành tư thế cơ thể. Tư thế ngồi có ghế và chân gập được vẽ trực tiếp; tư thế nằm dùng hoạt cảnh giường.
+- Trong các bối cảnh có chỗ ngồi như phòng tổng tài, phòng họp, biệt thự, quán cà phê, phòng trọ, lớp học và thư viện, nhân vật tự chuyển sang ngồi khi thoại nếu kịch bản không chỉ định tư thế khác. Tư thế ngồi/nằm/quỳ/đứng được giữ qua các câu thoại tiếp theo; cử chỉ tay khi nói vẫn hoạt động đồng thời.
 - Dùng `HÌNH:` riêng khi cần chắc chắn một đạo cụ phải xuất hiện; đạo cụ nhận diện tự động chỉ là hỗ trợ.
 
 ## Ví dụ
