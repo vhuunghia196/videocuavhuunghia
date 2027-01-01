@@ -117,7 +117,9 @@ function dung(kb, dai) { // danh sách cú máy với giờ
     let truoc = null, dem = 0, moi = 1;
     const conDay = a => P[a] && P[a].vao < t && P[a].ra > t, ban = a => truoc && truoc !== a && conDay(truoc) ? truoc : ten.find(b => b !== a && conDay(b)); // người còn trong phòng để nói chuyện cùng
     const chup = nn => { const o = {}; for (const a of ten) { const p = P[a]; let nhin = nn && nn !== a ? nn : ban(a); const bx = nhin ? P[nhin].x : giua; o[a] = { ...p, lat: p.nam ? 0 : bx < p.x ? 1 : 0 }; } return o; };
-    const them = (d, o) => { tl.cu.push({ t0: t, t1: t + d, c, nen: c.nen, P: chup(o.ai), giua, cs, sanY: V[2], moi, ...o }); moi = 0; t += d; };
+    const them = (d, o) => { const khung = chup(o.ai); // Cảnh tương tác phải nhìn đúng người đang tương tác, không kế thừa hướng nhìn từ lời thoại trước
+      if (o.k === 'tat' && o.ai && o.voi && P[o.ai] && P[o.voi]) { khung[o.ai].lat = P[o.voi].x < P[o.ai].x ? 1 : 0; khung[o.voi].lat = P[o.ai].x < P[o.voi].x ? 1 : 0; }
+      tl.cu.push({ t0: t, t1: t + d, c, nen: c.nen, P: khung, giua, cs, sanY: V[2], moi, ...o }); moi = 0; t += d; };
     if (ci) am(t, 'vut', .8);
     c.muc.forEach((o, oi) => {
       const p = o.ai && P[o.ai], d = o.i !== undefined ? dai[o.i] : 0, sau = c.muc[oi + 1], q = c.muc.slice(0, oi).reverse().find(z => z.k === 'noi' && z.ai !== o.ai);
