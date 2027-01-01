@@ -229,7 +229,7 @@ function dungKe(kb, dai) {
 }
 
 // ---- vẽ
-const cap = s => s.kieu === 'doi' && s.voi && !s.P[s.ai].nam && !s.P[s.voi].nam; // cú đôi: hai người đứng sát lại giữa cảnh
+const cap = s => s.kieu === 'doi' && s.voi && !s.P[s.ai].nam && !s.P[s.voi].nam && !s.P[s.ai].cu.includes('ngồi') && !s.P[s.voi].cu.includes('ngồi'); // cú đôi: hai người đứng sát lại giữa cảnh
 const XX = (s, a) => { const P = s.P, x = P[a].x; if (!cap(s) || (a !== s.ai && a !== s.voi)) return x; const b = a === s.ai ? s.voi : s.ai, r = (NG ? 200 : 168) * s.cs; return s.giua + (x < P[b].x ? -r : r); };
 const thay = (s, a) => ['can', 'trung'].includes(s.kieu) ? a === s.ai : cap(s) ? a === s.ai || a === s.voi : 1;
 const ANH = {}; const LOP = document.createElement('canvas');
