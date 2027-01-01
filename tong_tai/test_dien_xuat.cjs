@@ -15,6 +15,10 @@ assert.match(may, /const tuTheCu = p\.cu\.find/);
 assert.match(may, /TU_THE\.includes\(q\)[\s\S]{0,180}tuTheCu/);
 assert.match(may, /!p\.cu\.some\(q => !\['nói', 'ngồi', 'đứng', 'nằm'\]/);
 
+// Chế độ một người kể phải tự áp dụng tư thế ngồi trong cùng bối cảnh.
+assert.match(may, /Chế độ một người kể phải dùng cùng quy tắc tự ngồi/);
+assert.match(may, /NOI_NGOI\.has\(c\.nen\)[\s\S]{0,180}p\.cu = \[\.\.\.p\.cu, 'ngồi'\]/);
+
 // Cử chỉ nằm do lời kể cũng phải đi vào nhánh vẽ nằm, không chỉ đổi metadata.
 assert.match(may, /if \(p\.nam \|\| d\.nam\)/);
 
