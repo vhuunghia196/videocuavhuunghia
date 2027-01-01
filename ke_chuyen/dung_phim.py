@@ -49,6 +49,19 @@ def chuan_giong(g, ds):
     # So khớp không phân biệt hoa/thường, nhưng không tự đổi vùng miền.
     return next((d for d in ds if d.lower() == g.lower()), None)
 
+VOICE_TEMPO = float(os.environ.get('VOICE_TEMPO', '1.06'))  # nhanh hơn nhẹ, giữ nguyên cao độ
+
+def tang_nhip_giong(p):
+    """Tăng nhịp lời đọc bằng FFmpeg atempo, không nâng cao độ giọng."""
+    if not 1.0 < VOICE_TEMPO <= 1.25: return p
+    nhanh = os.path.splitext(p)[0] + '_nhanh.wav'
+    try:
+        subprocess.run([FF, '-v', 'error', '-y', '-i', p, '-filter:a', f'atempo={VOICE_TEMPO:.3f}', '-ar', str(SR), '-ac', '1', nhanh], check=True, capture_output=True)
+        return nhanh if os.path.exists(nhanh) and os.path.getsize(nhanh) > 44 else p
+    except Exception as e:
+        log('Không tăng được tốc độ giọng, dùng bản gốc:', e)
+        return p
+
 def doc_giong(loi, work):
     """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
     rx, mp = phat_am(); ra = []
@@ -68,6 +81,7 @@ def doc_giong(loi, work):
             p = os.path.join(work, f'g{i:03d}_{k}.wav')
             try:
                 tts.save(tts.infer(chu, voice=g), p)
+                p = tang_nhip_giong(p)
                 if co_tieng(p): f.append(p)
                 else: log('  câu không ra tiếng, đọc lại', i, k)
             except Exception as e: log('  lỗi giọng', i, k, e)
