@@ -38,6 +38,25 @@ with sync_playwright() as p:
       if (diff < 100) throw new Error("Bộ vẽ nhân vật không thay đổi hình học giữa ngồi và đứng (pixel khác: " + diff + ")");
       return { pose, changedPixels: diff, scene: first.nen, x: first.P.Nam.x, anGhe: first.P.Nam.anGhe };
     }""", SCRIPT)
+    pair = page.evaluate("""script => {
+      const kb = doc(script);
+      const tl = dung(kb, [3.2, 3.2]);
+      const first = tl.cu.find(s => s.P && s.P.Nam && s.P.Lan);
+      if (!first) throw new Error("Không tạo được cảnh có hai nhân vật");
+      return {
+        nam: { pose: first.P.Nam.cu.slice(), x: first.P.Nam.x, anGhe: first.P.Nam.anGhe },
+        lan: { pose: first.P.Lan.cu.slice(), x: first.P.Lan.x, anGhe: first.P.Lan.anGhe }
+      };
+    }""", """VAI: Nam = tong_tai; Lan = nu_tong_tai
+CẢNH: phòng tổng tài
+CÓ: Nam; Lan
+Nam: Chúng ta cần nói chuyện.
+Lan: Tôi đang nghe đây.
+""")
+    for ten, x in (("nam", 220), ("lan", 2200)):
+        if "ngồi" not in pair[ten]["pose"] or pair[ten]["x"] != x or not pair[ten]["anGhe"]:
+            raise RuntimeError("Nhân vật " + ten + " chưa khớp sofa nền: " + str(pair))
+
     narrator = page.evaluate("""script => {
       const kb = doc(script);
       if (kb.kieu !== "ke") throw new Error("Kịch bản kiểm tra không vào chế độ một người kể");
