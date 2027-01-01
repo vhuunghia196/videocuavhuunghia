@@ -9,7 +9,7 @@ assert.match(may, /'ngồi'\s*:\s*t\s*=>\s*\(\{\s*ngoi:\s*1\s*\}\)/);
 assert.match(may, /'đứng'\s*:\s*t\s*=>\s*\(\{\s*ngoi:\s*0/);
 assert.match(may, /const NOI_NGOI = new Set/);
 assert.match(may, /const NGOI_DIEM = \{/);
-assert.match(may, /phong_tong_tai: \[\[220, 1090, \.78\], \[2200, 1090, \.78\]\]/);
+assert.match(may, /phong_tong_tai: \[\[150, 1090, \.68\], \[380, 1090, \.68\]\]/);
 assert.match(may, /!s\.P\[s\.ai\]\.cu\.includes\('ngồi'\)/);
 assert.match(may, /NOI_NGOI\.has\(c\.nen\)[\s\S]{0,100}p\.cu\.unshift\('ngồi'\)/);
 
