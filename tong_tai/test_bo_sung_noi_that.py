@@ -10,7 +10,9 @@ CÓ: Nam; Lan
 Nam (đứng): Chúng ta cần nói chuyện.
 Lan (đứng): Tôi đang nghe đây.
 Nam (cầm): Tôi sẽ kiểm tra chiếc điện thoại.
-Nam (đặt): Tôi đặt điện thoại xuống bàn.\nNam (nắm): Tôi nắm chặt chiếc chìa khóa.\nNam (đi bộ): Tôi đi bộ tới cửa.
+Nam (đặt): Tôi đặt điện thoại xuống bàn.
+Nam (nắm): Tôi nắm chặt chiếc chìa khóa.
+Nam (đi bộ): Tôi đi bộ tới cửa.
 """
 SCRIPT_SIT_LIE = """TÊN: Kiểm tra ngồi và nằm
 VAI: Nam = tong_tai; Lan = nu_tong_tai
@@ -32,6 +34,7 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto("file://" + os.path.join(HERE, "may_bo_sung.html"))
+    temp = Path(os.environ.get("RUNNER_TEMP", "."))
 
     standing = page.evaluate("""async script => {
       const kb=doc(script), tl=dung(kb,[2.2,2.2,2.2,2.2,2.2,2.2]);
@@ -48,23 +51,38 @@ with sync_playwright() as p:
       const t=grasp.t0+(grasp.t1-grasp.t0)*.55; ve(t,0);
       return {standing:true,grasp:true,place:true,grip:true,walk:true,frameTime:t,addon:tl.__sanKhauBoSung};
     }""", SCRIPT)
-    temp=Path(os.environ.get("RUNNER_TEMP","."))
-    grasp_png=page.locator("#c").screenshot(path=str(temp/"renderer-grasp.png"))
-    if len(grasp_png)<20000: raise RuntimeError("Ảnh render động tác cầm quá nhỏ")
+    grasp_png = page.locator("#c").screenshot(path=str(temp/"renderer-grasp.png"))
+    if len(grasp_png) < 20000: raise RuntimeError("Ảnh render động tác cầm quá nhỏ")
 
-    lying=page.evaluate("""async script => {
+    lying = page.evaluate("""async script => {
       const kb=doc(script), tl=dung(kb,[2.2,2.2]);
       await nap(kb);
       const seated=tl.cu.find(s=>s.P?.Nam?.cu?.includes("ngồi"));
-      const rest=tl.cu.find(s=>s.P?.Lan?.cu?.includes("nằm"));
+      const rest=tl.cu.find(s=>s.P?.Lan?.nam || s.P?.Lan?.cu?.includes("nằm"));
       if(!seated||!rest) throw new Error("Thiếu tư thế ngồi hoặc nằm");
-      const t=rest.t0+(rest.t1-rest.t0)*.55; ve(t,0);
-      return {sitting:true,lying:true,frameTime:t};
+      if(!rest.P.Lan || !rest.P.Lan.nam) throw new Error("Lan không được đánh dấu tư thế nằm trong timeline");
+      const t=rest.t0+(rest.t1-rest.t0)*.55;
+      const original=window.nguoi; let lanDraws=0;
+      window.nguoi=function(g,ten,p){if(ten==="nu_tong_tai")lanDraws++;return original(g,ten,p);};
+      const frames=[];
+      for (const [label,landscape] of [["portrait",0],["landscape",1]]) {
+        ve(t,landscape);
+        const q=quay(rest,t), actor=rest.P.Lan;
+        const screenX=(W/2)+(actor.x-q.cx)*q.z;
+        const screenY=(H/2)+(actor.y-q.cy)*q.z;
+        if(screenX<0||screenX>W||screenY<0||screenY>H)
+          throw new Error("Tâm nhân vật Lan nằm ngoài khung "+label+": "+screenX+","+screenY);
+        if(lanDraws===0) throw new Error("Renderer không gọi hàm vẽ Lan ở khung "+label);
+        frames.push({label,width:W,height:H,screenX,screenY,zoom:q.z,drawCalls:lanDraws});
+      }
+      window.nguoi=original;
+      return {sitting:true,lying:true,frameTime:t,frames};
     }""", SCRIPT_SIT_LIE)
-    lie_png=page.locator("#c").screenshot(path=str(temp/"renderer-lying.png"))
-    if len(lie_png)<20000: raise RuntimeError("Ảnh render tư thế nằm quá nhỏ")
+    for label in ("portrait", "landscape"):
+        image = page.locator("#c").screenshot(path=str(temp/f"renderer-lying-{label}.png"))
+        if len(image) < 20000: raise RuntimeError(f"Ảnh tư thế nằm {label} quá nhỏ")
 
-    carried=page.evaluate("""async script => {
+    carried = page.evaluate("""async script => {
       const kb=doc(script),tl=dung(kb,[2.0,2.0]);
       await nap(kb);
       const action=tl.cu.find(s=>s.P?.Nam?.camDo?.hinh);
@@ -74,20 +92,20 @@ with sync_playwright() as p:
       const t=action.t0+(action.t1-action.t0)*.55;ve(t,0);
       return {objectAttached:true,objectReleased:true,frameTime:t};
     }""", SCRIPT_NARRATION)
-    carry_png=page.locator("#c").screenshot(path=str(temp/"renderer-carry-object.png"))
-    if len(carry_png)<20000: raise RuntimeError("Ảnh render cầm điện thoại quá nhỏ")
+    carry_png = page.locator("#c").screenshot(path=str(temp/"renderer-carry-object.png"))
+    if len(carry_png) < 20000: raise RuntimeError("Ảnh render cầm điện thoại quá nhỏ")
 
-    leg=page.evaluate("""() => {
+    leg = page.evaluate("""() => {
       const cv=document.createElement("canvas");cv.width=800;cv.height=900;
       const cx=cv.getContext("2d");
-      nguoi(cx,"tong_tai",{x:250,y:800,s:1,t:0,di:13,chan:[90,-90]});
+      nguoi(cx,"tong_tai",{x:250,y:800,s:1,t:0,di:13,chan:[28,-28]});
       const d=cx.getImageData(0,0,cv.width,cv.height).data;
       let pixels=0;for(let i=3;i<d.length;i+=4)if(d[i])pixels++;
       if(pixels<10000)throw new Error("Nhân vật không được vẽ đầy đủ sau hiệu chỉnh chân");
       return pixels;
     }""")
     if errors: raise RuntimeError("Lỗi JavaScript: "+"; ".join(errors))
-    print("OK: đứng, ngồi, nằm, cầm, đặt và kiểm tra chân:", {
+    print("OK: đứng, ngồi, nằm dọc/ngang, cầm, đặt, nắm, đi bộ và kiểm tra chân:", {
         "standing":standing,"lying":lying,"object":carried,"legPixels":leg,
-        "graspPngBytes":len(grasp_png),"lyingPngBytes":len(lie_png)})
+        "graspPngBytes":len(grasp_png)})
     browser.close()
