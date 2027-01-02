@@ -66,6 +66,20 @@ function mat(g, e, m, c, t) {
   if (c.rau2) duong(g, 'M-12 100C-8 118 18 118 22 100C10 108 0 108 -12 100Z', DEN, 5);
   g.restore();
 }
+function veBanTay(g,x,y,angle,da,mode='relax') {
+  g.save(); g.translate(x,y); g.rotate(angle);
+  elip(g,0,0,mode==='fist'?15:13,mode==='fist'?13:11,da,4);
+  if (mode === 'fist') {
+    for (let i=0;i<3;i++) co(g,-8+i*7,-5,-8+i*7,3,-3+i*7,5,4,da);
+    co(g,7,0,13,5,8,10,5,da);
+  } else if (mode === 'open') {
+    for (let i=0;i<4;i++) { const xx=-9+i*6; co(g,xx,-5,xx-2,-15,xx+1,-23,5,da); }
+    co(g,-9,2,-20,-4,-22,-12,5,da);
+  } else {
+    for (let i=0;i<3;i++) co(g,-7+i*7,-4,-8+i*7,-10,-5+i*7,-14,3.5,da);
+  }
+  g.restore();
+}
 function chi(g, x, y, a, b, side, l1, l2, wd, mau, da, tayao) { // tay hai khúc
   const x1 = x + Math.sin(a) * l1 * side, y1 = y + Math.cos(a) * l1, x2 = x1 + Math.sin(a + b) * l2 * side, y2 = y1 + Math.cos(a + b) * l2;
   const v = (w, s) => { g.lineCap = g.lineJoin = 'round'; g.lineWidth = w; g.strokeStyle = s; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
@@ -99,7 +113,19 @@ function nguoi(g, ten, p) {
       duong(g, `M${ankleX - 22} -20q28 -12 48 4l8 18h-62q-5 -9 6 -22Z`, c.giay, 6);
     }
   } else {
-    for (const [sd, q] of [[-1, w], [1, -w]]) { const x0 = 27 * sd * bung, x1 = x0 + (p.chan ? p.chan[sd < 0 ? 0 : 1] : q * 40), y1 = -12 - (di ? Math.max(0, q * sd) * 14 : 0); g.lineCap = 'round'; const v = (w0, s0, k = 1) => { g.lineWidth = w0; g.strokeStyle = s0; g.beginPath(); g.moveTo(x0, -98); g.lineTo(tron(x0, x1, k), tron(-98, y1, k)); g.stroke(); }; v(48, DEN); v(35, c.dui ? c.da : c.quan); if (c.dui) { v(35, c.quan, .42); } duong(g, `M${x1 - 24} ${y1 - 6}h36q24 4 24 20h-62q-6 -12 2 -20Z`, c.giay, 6); }
+    for (const [sd, q] of [[-1, w], [1, -w]]) {
+      const hipX = 27 * sd * bung;
+      const stride = p.chan && Number.isFinite(Number(p.chan[sd < 0 ? 0 : 1])) ? kep(Number(p.chan[sd < 0 ? 0 : 1]), -28, 28) : q * 28;
+      const ankleX = hipX + stride, ankleY = -8 - (di ? Math.max(0, q * sd) * 18 : 0);
+      const midX = (hipX + ankleX) / 2, bend = (di ? 18 + Math.max(0, q * sd) * 12 : 7) * (sd < 0 ? -1 : 1);
+      const kneeX = midX + bend, kneeY = -55 + (di ? Math.max(0, q * sd) * 5 : 0);
+      const limb = (x0,y0,x1,y1,width,color) => { g.lineCap='round'; g.lineJoin='round'; g.strokeStyle=color; g.lineWidth=width; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); };
+      limb(hipX,-98,kneeX,kneeY,48,DEN); limb(hipX,-98,kneeX,kneeY,35,c.dui?c.da:c.quan);
+      if (c.dui) limb(hipX,-98,hipX+(kneeX-hipX)*.42,-98+(kneeY+98)*.42,35,c.quan);
+      limb(kneeX,kneeY,ankleX,ankleY,43,DEN); limb(kneeX,kneeY,ankleX,ankleY,30,c.quan);
+      elip(g,kneeX,kneeY,17,17,c.quan);
+      duong(g, `M${ankleX-25} ${ankleY-5}q18 -13 42 1q18 5 17 21h-62q-7 -10 3 -22Z`, c.giay, 6);
+    }
   }
   if (c.vay) { const x = c.xoe ? 108 : c.do === 'bao' || c.do === 'giap' ? 84 : 74, d = c.xoe || c.do === 'bao' || c.do === 'giap' ? -10 : -34, z = w * 12; duong(g, `M-56 -112L56 -112C70 -70 ${x} -50 ${x + z} ${d}Q0 ${d + 16} ${-x + z} ${d}C${-x} -50 -70 -70 -56 -112Z`, c.vay, 7); co(g, -26, -88, -34, -50, -40 + z, d - 4, 5, 'rgba(0,0,0,.28)'); co(g, 24, -88, 32, -50, 38 + z, d - 4, 5, 'rgba(0,0,0,.28)'); if (c.vien && c.do === 'bao') { co(g, 4, -88, 6, -50, 6 + z, d + 2, 13, c.vien); } }
   g.save(); g.translate(0, -90); g.rotate((p.nghieng || 0) + w * .03); g.translate(0, 90);
@@ -113,14 +139,14 @@ function nguoi(g, ten, p) {
   if (c.do === 'nut') { duong(g, 'M6 -214L6 -76', 0, 5);[-180, -148, -116].forEach(y => elip(g, 15, y, 4, 4, '#fff', 2)); duong(g, 'M-14 -216L6 -196L28 -216', 0, 5); }
   if (typeof aoThem === 'function') aoThem(g, c, bung);
   g.restore();
-  const T2 = chi(g, 50 * bung, vaiY, tp[0] + dw, tp[1], 1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.cam) { g.save(); g.translate(T2[0], T2[1]); p.cam(g, T2[2]); g.restore(); }
+  const T2 = chi(g, 50 * bung, vaiY, tp[0] + dw, tp[1], 1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); veBanTay(g,T2[0],T2[1],T2[2],c.da,p.tayNam?'fist':p.tayMo?'open':'relax'); if (p.cam) { g.save(); g.translate(T2[0], T2[1]); p.cam(g, T2[2]); g.restore(); }
   // đầu
   g.save(); g.translate(0, -214 + tho); g.rotate((p.dau || 0) + (m > .1 ? Math.sin(t * 17) * .018 : 0)); g.translate(0, -112 - m * 5); g.scale(1 + m * .015, 1 - m * .012);
   if (!daiToc) tocSau(g, c.toc, c); if (c.toc !== 'non') { elip(g, -126, 12, 20, 26, c.da, 7); elip(g, 124, 12, 16, 24, c.da, 7); }
   const H = 'M-128 -4C-132 -96 -70 -130 0 -130C74 -130 134 -92 128 0C126 44 118 84 84 104C50 120 -44 122 -82 106C-120 88 -126 42 -128 -4Z'; duong(g, H, c.da, 9);
   g.save(); g.clip(new Path2D(H)); g.globalAlpha = .13; duong(g, 'M-140 -20C-118 60 -60 104 60 104L60 140L-150 140Z', '#a0522d'); g.globalAlpha = 1; if (c.ban) { g.globalAlpha = .55; elip(g, -86, 46, 17, 9, '#a8a196', 0, .4); elip(g, 88, -48, 11, 7, '#a8a196'); g.globalAlpha = 1; } g.restore();
   mat(g, p.e || 'vua', m, c, t); tocTruoc(g, c.toc, c); if (c.khuyen) [-122, 126].forEach(x => elip(g, x, 46, 8, 11, c.khuyen, 4)); if (c.tai) { duong(g, 'M126 20C134 60 120 90 100 120', 0, 5, '#fff'); } g.restore(); if (c.gay && !p.cam) { duong(g, `M${T2[0]} ${T2[1] - 24}L${T2[0] + 6} -2`, 0, 17); duong(g, `M${T2[0]} ${T2[1] - 24}L${T2[0] + 6} -2`, 0, 9, '#7a4a22'); elip(g, T2[0], T2[1] - 24, 15, 13, '#e8b42e', 5); }
-  if (!sau) { const Q = chi(g, -50 * bung, vaiY, tt[0], tt[1], -1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.camT) { g.save(); g.translate(Q[0], Q[1]); p.camT(g, Q[2]); g.restore(); } }
+  if (!sau) { const Q = chi(g, -50 * bung, vaiY, tt[0], tt[1], -1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); veBanTay(g,Q[0],Q[1],Q[2],c.da,p.tayNamT?'fist':p.tayMoT?'open':'relax'); if (p.camT) { g.save(); g.translate(Q[0], Q[1]); p.camT(g, Q[2]); g.restore(); } }
   g.restore(); g.restore();
 }
 function voChuoi(g, x, y, s = 1, r = 0) { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); duong(g, 'M-6 -26C-20 -10 -50 -8 -62 8C-40 12 -20 8 -6 -4C-10 10 -8 22 4 30C10 18 12 6 10 -4C24 8 44 12 62 4C48 -8 22 -10 12 -26Z', '#ffd93b', 7); duong(g, 'M-8 -24L-4 -44L10 -44L12 -24Z', '#caa02a', 6); co(g, -4, -10, -24, -2, -44, 4, 4, '#b98a1c'); co(g, 10, -10, 26, -2, 44, 2, 4, '#b98a1c'); g.restore(); }
