@@ -121,7 +121,7 @@ function nguoi(g, ten, p) {
       const kneeX = midX + bend, kneeY = -55 + (di ? Math.max(0, q * sd) * 5 : 0);
       const limb = (x0,y0,x1,y1,width,color) => { g.lineCap='round'; g.lineJoin='round'; g.strokeStyle=color; g.lineWidth=width; g.beginPath(); g.moveTo(x0,y0); g.lineTo(x1,y1); g.stroke(); };
       limb(hipX,-98,kneeX,kneeY,48,DEN); limb(hipX,-98,kneeX,kneeY,35,c.dui?c.da:c.quan);
-      if (c.dui) limb(hipX,-98,kneeX,kneeY,35,c.quan);
+      if (c.dui) limb(hipX,-98,hipX+(kneeX-hipX)*.42,-98+(kneeY+98)*.42,35,c.quan);
       limb(kneeX,kneeY,ankleX,ankleY,43,DEN); limb(kneeX,kneeY,ankleX,ankleY,30,c.quan);
       elip(g,kneeX,kneeY,17,17,c.quan);
       duong(g, `M${ankleX-25} ${ankleY-5}q18 -13 42 1q18 5 17 21h-62q-7 -10 3 -22Z`, c.giay, 6);
