@@ -23,7 +23,7 @@ SCRIPT_NARRATION = """TÊN: Kiểm tra cầm vật thể trong lời kể
 KIỂU: một người kể
 VAI: Nam = tong_tai
 CẢNH: phòng tổng tài
-KỂ: Nam cầm điện thoại lên xem rồi đặt điện thoại xuống bàn.
+KỂ: Nam cầm điện thoại lên xem. Nam đặt điện thoại xuống bàn.
 """
 
 with sync_playwright() as p:
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     if len(lie_png)<20000: raise RuntimeError("Ảnh render tư thế nằm quá nhỏ")
 
     carried=page.evaluate("""async script => {
-      const kb=doc(script),tl=dung(kb,[3.0]);
+      const kb=doc(script),tl=dung(kb,[2.0,2.0]);
       await nap(kb);
       const action=tl.cu.find(s=>s.P?.Nam?.camDo?.hinh);
       if(!action)throw new Error("Lời kể chưa gắn điện thoại vào tay nhân vật");
