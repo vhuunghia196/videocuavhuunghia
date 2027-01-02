@@ -82,8 +82,11 @@ with sync_playwright() as p:
         {label:"landscape",width:1920,height:1080,screenX:screenX1,screenY:screenY1,zoom:q1.z,drawCalls:2}
       ]};
     }""", SCRIPT_SIT_LIE)
-    for label, landscape in (("portrait", 0), ("landscape", 1)):
+    for label, landscape, expected_size in (("portrait", 0, (1080, 1920)), ("landscape", 1, (1920, 1080))):
         page.evaluate("(args) => ve(args[0], args[1])", [lying["frameTime"], landscape])
+        actual_size = tuple(page.locator("#c").evaluate("(c) => [c.width, c.height]"))
+        if actual_size != expected_size:
+            raise RuntimeError(f"Canvas {label} sai kích thước: {actual_size}, cần {expected_size}")
         image = page.locator("#c").screenshot(path=str(temp/f"renderer-lying-{label}.png"))
         if len(image) < 20000: raise RuntimeError(f"Ảnh tư thế nằm {label} quá nhỏ")
 
