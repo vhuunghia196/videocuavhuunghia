@@ -93,6 +93,8 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
       const chuThe = nguoi[0], doiTuong = nguoi[1];
       if (e) chuThe.e = e;
       if (cu.length) chuThe.cu = cu;
+      if (camDo) chuThe.cu = [...chuThe.cu.filter(x => x !== 'nhìn tay'), /nhặt/.test(s) ? 'nhặt' : 'cầm'];
+      if (datDo) chuThe.cu = [...chuThe.cu.filter(x => x !== 'nhìn tay'), 'đặt'];
       if (tat && doiTuong) { chuThe.e = 'gian'; doiTuong.e = 'soc'; }
       else if (hanhDongDoi && doiTuong) { chuThe.e = chuThe.e || 'yeu'; doiTuong.e = doiTuong.e || 'yeu'; chuThe.cu = ['đưa tay']; doiTuong.cu = ['đưa tay']; }
     }
@@ -219,7 +221,7 @@ function dungKe(kb, dai) {
       const DS = o.k === 'noi' ? Object.keys(c.co).map(ten => ({ ten, ma: c.vai[ten] || 'tro_ly', e: c.co[ten]?.e, cu: c.co[ten]?.cu || [] })) : null; const N0 = o.nguoi || (DS?.length ? DS : cuoi) || [{ ten: nguoiKe || o.ai || 'x', ma: o.maKe || c.vai[nguoiKe] || 'tro_ly', cu: [] }]; const N = o.k === 'noi' ? [N0.find(p => p.ten === o.ai), ...N0.filter(p => p.ten !== o.ai)].filter(Boolean) : N0; cuoi = N;
       // Giữ nguyên tư thế được nêu trong lời kể; không tự thêm tư thế ngồi theo nền.
       const P = {}, dung_ = N.filter(p => !p.cu.includes('nằm')), nam = N.some(p => p.cu.includes('nằm')), x0 = nam ? V[0] + 160 : giua, kc = Math.min(345 * cs, (V[1] - V[0] - 250 * cs) / Math.max(1, dung_.length - 1));
-      dung_.forEach((p, i) => P[p.ten] = { x: x0 + (nam ? i : i - (dung_.length - 1) / 2) * kc, y: V[2], s: cs }); N.forEach((p, i) => { const nm = p.cu.includes('nằm'), viTri = p.cu.includes('ngồi') ? NGOI_DIEM[c.nen]?.[i] : null; P[p.ten] = { ...(P[p.ten] || { x: 450, y: 1000, s: .8 }), nam: nm ? 1 : 0, ma: p.ma, e: p.e || 'n', cu: p.cu.filter(x => x !== 'nằm'), noi: o.k === 'noi' ? p.ten === o.ai : p.cu.includes('nói'), vao: o.vao ? t : -9, ra: 1e9, tg: t, anGhe: !!viTri }; if (viTri) Object.assign(P[p.ten], { x: viTri[0], y: viTri[1], s: viTri[2] }); });
+      dung_.forEach((p, i) => P[p.ten] = { x: x0 + (nam ? i : i - (dung_.length - 1) / 2) * kc, y: V[2], s: cs }); N.forEach((p, i) => { const nm = p.cu.includes('nằm'), viTri = p.cu.includes('ngồi') ? NGOI_DIEM[c.nen]?.[i] : null; P[p.ten] = { ...(P[p.ten] || { x: 450, y: 1000, s: .8 }), nam: nm ? 1 : 0, ma: p.ma, e: p.e || 'n', cu: p.cu.filter(x => x !== 'nằm'), noi: o.k === 'noi' ? p.ten === o.ai : p.cu.includes('nói'), vao: o.vao ? t : -9, ra: 1e9, tg: t, anGhe: !!viTri, camDo: p.ten === N[0]?.ten && o.camDo && o.hinh ? { hinh:o.hinh, chu:o.chu } : null }; if (viTri) Object.assign(P[p.ten], { x: viTri[0], y: viTri[1], s: viTri[2] }); });
       N.forEach((p, i) => { const q = N[i ? 0 : 1]; P[p.ten].lat = q && !P[p.ten].nam ? (P[q.ten].x < P[p.ten].x ? 1 : 0) : 0; });
       if (N.every(p => p.cu.includes('cúi chào'))) N.forEach(p => P[p.ten].lat = 0); // cùng cúi về một phía
       const goc = { c, nen: c.nen, P, giua, cs, sanY: V[2], ai: o.k === 'noi' ? o.ai : N[0].ten, voi: N.find(p => p.ten !== (o.k === 'noi' ? o.ai : N[0].ten))?.ten, dem, i: o.i, hinh: o.hinh, chu: o.chu }, them = (a, b, q) => tl.cu.push({ ...goc, t0: a, t1: b, k: 'ke1', ...q }), soc = N.some(p => p.e === 'soc');
