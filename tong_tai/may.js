@@ -266,7 +266,7 @@ function quay(s, t) { // chọn khung: tính theo phần người chiếm trong 
   if (kieu === 'doi') L = [s.ai, s.voi || L.filter(a => a !== s.ai).sort((a, b) => Math.abs(P[a].x - P[s.ai].x) - Math.abs(P[b].x - P[s.ai].x))[0]].filter(Boolean); if (['trung', 'can'].includes(kieu)) L = [s.ai || L[0]].filter(Boolean);
   if (!L.length) L = Object.keys(P); const nguoiNam = L.map(a => P[a]).find(p => p && (p.nam || p.cu?.includes('nằm'))); const RG = NG || VU, x = L.map(a => { const x0 = XX(s, a); return s.diChuyen && s.diChuyen.ai === a ? tron(s.diChuyen.x0, s.diChuyen.x1, mem(k)) : x0; }), a = Math.min(...x), b = Math.max(...x), ph = P[s.ai] || P[L[0]], cs = s.cs || .84, cao = 470 * cs, le = (NG ? 310 : 335) * cs, vua = W / (b - a + le); let cx = (a + b) / 2;
   const tl = { toan: RG ? .46 : .32, doi: RG ? .56 : .42, trung: RG ? .66 : .47, can: RG ? .86 : .58 }[kieu] || .5; let z = tl * H / cao, chan = RG ? .86 : .76; if (kieu === 'toan' || kieu === 'doi') z = Math.min(z, vua);
-  if (kieu === 'toan' && (b - a + le) * Math.max(z, min) > W * 1.05) cx = s.ai && !s.moi && !ph.nam ? XX(s, s.ai) :  tron(a + W / 2 / min - le / 2, b - W / 2 / min + le / 2, mem(k)); // khung dọc mà đông người: lia ngang
+  if (kieu === 'toan' && (b - a + le) * Math.max(z, min) > W * 1.05) cx = s.ai && !s.moi && !nguoiNam ? XX(s, s.ai) : tron(a + W / 2 / min - le / 2, b - W / 2 / min + le / 2, mem(k)); // khung dọc mà đông người: lia ngang
   z = Math.max(z, min); z *= 1 + (kieu === 'toan' ? .04 : .05) * k; if (kieu === 'trung' && NG && !s.tia) cx += (ph.lat ? -1 : 1) * 110;
   if (s.k === 'mat' || (s.k === 'noi' && ph.e === 'soc' && kieu === 'can')) z *= tron(1.12, 1, mem(u / .18));
   // Giới hạn cú cận: tránh phóng quá sát làm nhân vật bị cắt khỏi khung hình.
