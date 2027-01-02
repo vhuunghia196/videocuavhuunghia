@@ -21,6 +21,13 @@ const MAT = [['soc', ['sốc', 'hoảng', 'giật mình', 'sợ', 'kinh ngạc']
 const S_ = Math.sin;
 const CU = { // cử chỉ: hàm theo giờ t, trả về dáng tay, thân
   'ngồi': t => ({ ngoi: 1 }), 'đứng': t => ({ ngoi: 0, nam: 0, quy: 0 }),
+  'cầm': t => ({ tayP:[.82,1.28], tayNam:1 }), 'nắm': t => ({ tayP:[.72,1.42], tayNam:1 }),
+  'nhặt': t => ({ tayP:[1.28,1.12], nghieng:.12, tayNam:1 }), 'đặt': t => ({ tayP:[1.18,.72], nghieng:.04, tayMo:1 }),
+  'viết': t => ({ tayP:[.92,1.72], tayNam:1, dau:.08 }), 'gõ máy': t => ({ tayP:[.95,1.55], tayT:[.95,1.55], tayNam:1 }),
+  'uống': t => ({ tayP:[.42,2.08], tayNam:1 }), 'ăn': t => ({ tayP:[.48,1.92], tayNam:1 }),
+  'đọc': t => ({ tayP:[.82,1.36], tayT:[.82,1.36], tayNam:1, dau:.1 }),
+  'vẫy tay': t => ({ tayP:[2.25,1.2+S_(t*9)*.2], tayMo:1 }), 'bắt tay': t => ({ tayP:[.82,1.4], tayNam:1 }),
+  'ngủ': t => ({ nam:1, dau:.08 }), 'đi bộ': t => ({ di:8 }), 'chạy': t => ({ di:15 }),
   'chỉ tay': t => ({ tayP: [tron(.3, 1.5, mem(t / .22)) + S_(t * 7) * .05, .08], nghieng: .05 }), 'che miệng': t => ({ tayP: [.75, 2.15], dau: -.04 }), 'nhìn tay': t => ({ tayP: [.75, 1.55], tayT: [.75, 1.55], dau: .07 }), 'đưa tay': t => ({ tayP: [tron(.3, 1.15, mem(t / .3)), .35] }), 'đút túi': t => ({ tayP: [.45, -1.2], tayT: [.45, -1.2] }), 'khoanh tay': t => ({ tayP: [.5, -1.8], tayT: [.5, -1.8], tayTruoc: 1 }), 'chống nạnh': t => ({ tayP: [1, -1.75], tayT: [1, -1.75] }), 'giơ tay': t => ({ tayP: [2.5 + S_(t * 8) * .12, .2], tayT: [2.5 - S_(t * 8) * .12, .2] }), 'ôm đầu': t => ({ tayP: [2.2, 1], tayT: [2.2, 1], dau: S_(t * 22) * .02 }), 'cúi chào': t => ({ nghieng: mem(t / .4) * .27, dau: .1 }), 'quỳ': t => ({ quy: mem(t / .3) }), 'nằm': t => ({ nam: 1 }), 'run': t => ({ rung: 1 }), 'nói': t => ({}) };
 const NOI_NGOI = new Set(['phong_tong_tai', 'biet_thu_trong', 'phong_hop', 'phong_benh_vip', 'quan_ca_phe', 'phong_co_dau', 'khue_phong', 'sanh_tiec', 'hieu_thuoc_nam', 'cu/van_phong_trong', 'cu/ky_tuc_xa', 'cu/phong_tro_dai', 'cu/phong_tro_dai_dem', 'cu/lop_hoc', 'cu/thu_vien', 'cu/bep_nha', 'cu/bep_quan', 'cu/quan_an_dai', 'cu/quan_tra_sua', 'cu/ngan_hang', 'cu/xom_tro']);
 const NGOI_DIEM = { // Tọa độ ghế/sofa có sẵn trong ảnh nền: [x, chân, tỷ lệ]. Không dùng vùng sàn đứng cho nhân vật ngồi.
@@ -141,8 +148,8 @@ function dung(kb, dai) { // danh sách cú máy với giờ
     dung_.forEach((a, i) => { const sau = hai && i % 2; P[a] = { x: giua + (i - (sl - 1) / 2) * kc, y: V[2] - (sau ? 85 : 0), s: cs * (sau ? .92 : 1) }; }); nam.forEach(a => P[a] = { x: 450, y: 1000, s: .8, nam: 1 });
     ten.forEach(a => { const d = AI[c.vai[a]].e; P[a] = { ...P[a], ma: c.vai[a], e: c.co[a]?.e || (['khoc', 'cuoi', 'soc', 'gian', 'yeu'].includes(d) ? 'n' : d), cu: c.co[a]?.cu || [], vao: vao.includes(a) ? 1e9 : -9, ra: 1e9, tg: 0 }; if (nam.includes(a)) P[a].e = c.co[a].e || 'thuong'; });
     ten.forEach(a => { P[a].viTriDung = { x: P[a].x, y: P[a].y, s: P[a].s }; });
-    // Mặc định cả nhóm cùng ngồi trong phòng có nội thất phù hợp, không chỉ người đang thoại.
-    if (NOI_NGOI.has(c.nen)) ten.forEach((a, i) => { const p = P[a]; if (!p.nam && !p.cu.some(q => ['ngồi', 'đứng', 'nằm', 'quỳ'].includes(q))) p.cu.unshift('ngồi'); if (p.cu.includes('ngồi')) { const viTri = NGOI_DIEM[c.nen]?.[i]; if (viTri) Object.assign(p, { x: viTri[0], y: viTri[1], s: viTri[2], anGhe: 1 }); } });
+    // Không tự ép ngồi theo bối cảnh; chỉ ngồi khi kịch bản nêu rõ tư thế.
+    ten.forEach((a,i) => { const p=P[a]; if (p.cu.includes('ngồi')) { const viTri=NGOI_DIEM[c.nen]?.[i]; if (viTri) Object.assign(p,{x:viTri[0],y:viTri[1],s:viTri[2],anGhe:1}); } });
     let truoc = null, dem = 0, moi = 1;
     const conDay = a => P[a] && P[a].vao < t && P[a].ra > t, ban = a => truoc && truoc !== a && conDay(truoc) ? truoc : ten.find(b => b !== a && conDay(b)); // người còn trong phòng để nói chuyện cùng
     const chup = nn => { const o = {}; for (const a of ten) { const p = P[a]; let nhin = nn && nn !== a ? nn : ban(a); const bx = nhin ? P[nhin].x : giua; o[a] = { ...p, lat: p.nam ? 0 : bx < p.x ? 1 : 0 }; } return o; };
@@ -210,8 +217,7 @@ function dungKe(kb, dai) {
       if (!['ke1', 'noi'].includes(o.k)) return; const d = dai[o.i] + .1; tl.noi.push({ i: o.i, t: t + .04 }); dem++;
       if (o.xoay) { am(t, 'vut', 1.2); am(t + .7, 'vut', 1.2); tl.cu.push({ t0: t, t1: t + d, k: 'xoay', s: o.xoay, ma: o.maKe || (cuoi ? cuoi[0].ma : 'nu_ngheo'), dai: d, nen: c.nen }); t += d; return; }
       const DS = o.k === 'noi' ? Object.keys(c.co).map(ten => ({ ten, ma: c.vai[ten] || 'tro_ly', e: c.co[ten]?.e, cu: c.co[ten]?.cu || [] })) : null; const N0 = o.nguoi || (DS?.length ? DS : cuoi) || [{ ten: nguoiKe || o.ai || 'x', ma: o.maKe || c.vai[nguoiKe] || 'tro_ly', cu: [] }]; const N = o.k === 'noi' ? [N0.find(p => p.ten === o.ai), ...N0.filter(p => p.ten !== o.ai)].filter(Boolean) : N0; cuoi = N;
-      // Chế độ một người kể phải dùng cùng quy tắc tự ngồi như chế độ thoại.
-      if (NOI_NGOI.has(c.nen)) N.forEach(p => { if (!p.cu.some(x => ['ngồi', 'đứng', 'nằm', 'quỳ'].includes(x))) p.cu = [...p.cu, 'ngồi']; });
+      // Giữ nguyên tư thế được nêu trong lời kể; không tự thêm tư thế ngồi theo nền.
       const P = {}, dung_ = N.filter(p => !p.cu.includes('nằm')), nam = N.some(p => p.cu.includes('nằm')), x0 = nam ? V[0] + 160 : giua, kc = Math.min(345 * cs, (V[1] - V[0] - 250 * cs) / Math.max(1, dung_.length - 1));
       dung_.forEach((p, i) => P[p.ten] = { x: x0 + (nam ? i : i - (dung_.length - 1) / 2) * kc, y: V[2], s: cs }); N.forEach((p, i) => { const nm = p.cu.includes('nằm'), viTri = p.cu.includes('ngồi') ? NGOI_DIEM[c.nen]?.[i] : null; P[p.ten] = { ...(P[p.ten] || { x: 450, y: 1000, s: .8 }), nam: nm ? 1 : 0, ma: p.ma, e: p.e || 'n', cu: p.cu.filter(x => x !== 'nằm'), noi: o.k === 'noi' ? p.ten === o.ai : p.cu.includes('nói'), vao: o.vao ? t : -9, ra: 1e9, tg: t, anGhe: !!viTri }; if (viTri) Object.assign(P[p.ten], { x: viTri[0], y: viTri[1], s: viTri[2] }); });
       N.forEach((p, i) => { const q = N[i ? 0 : 1]; P[p.ten].lat = q && !P[p.ten].nam ? (P[q.ten].x < P[p.ten].x ? 1 : 0) : 0; });
@@ -260,6 +266,7 @@ function ngvai(g, s, a, t) { // một người trong cú máy
   }
   if (d.rung) x += S_(t * 50) * 3;
   const cam = p.camDo && DO[p.camDo.hinh] ? (g, angle) => { g.rotate(angle + .28); g.scale(.23, .23); DO[p.camDo.hinh](g, p.camDo.chu, u); } : null;
+  if (p.camDo) { d.tayP = d.tayP || [.82,1.28]; d.tayNam = 1; }
   const o = { x, y, s: cs, e, m, t: t + p.x * .013, lat: p.lat, di, cam, anGhe: !!p.anGhe, ...d };
   if (p.nam || d.nam) { g.save(); g.translate(440, 700); g.rotate(-1.3); g.translate(0, 326 * .8); nguoi(g, p.ma, { ...o, x: 0, y: 0, s: .8, bay: 1, lat: 0, tayP: [.2, .1], tayT: [.2, .1] }); g.restore(); duong(g, 'M560 662C700 640 860 690 992 748L1010 862C860 884 690 866 580 838C556 780 548 720 560 662Z', '#f4f7fb', 8); co(g, 640, 700, 760, 726, 900, 744, 6, '#b9c4d2'); co(g, 650, 790, 780, 814, 910, 812, 6, '#b9c4d2'); return; }
   if (d.quy) { g.save(); g.beginPath(); g.rect(x - 400, 0, 800, y + 10); g.clip(); nguoi(g, p.ma, { ...o, y: y + 60 * cs * d.quy }); g.restore(); } else nguoi(g, p.ma, o);
