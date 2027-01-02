@@ -63,7 +63,7 @@ with sync_playwright() as p:
       if(!rest.P.Lan || !(rest.P.Lan.nam || rest.P.Lan.cu?.includes("nằm"))) throw new Error("Lan không được đánh dấu tư thế nằm trong timeline");
       const t=rest.t0+(rest.t1-rest.t0)*.55;
       const original=window.nguoi; let lanDraws=0;
-      window.nguoi=function(g,ten,p){if(ten==="nu_tong_tai")lanDraws++;return original(g,ten,p);};
+      window.nguoi=function(g,ten,p){if(ten===rest.P.Lan.ma)lanDraws++;return original(g,ten,p);};
       ve(t,0);
       const q0=quay(rest,t), actor=rest.P.Lan;
       const screenX=(W/2)+(actor.x-q0.cx)*q0.z;
