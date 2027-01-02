@@ -5,6 +5,8 @@ on:
       - feature/scene-furniture-additive-renderer
     paths:
       - "tong_tai/bo_dieu_phoi_noi_that.js"
+      - "tong_tai/nhan_vat.js"
+      - "tong_tai/may.js"
       - "tong_tai/may_bo_sung.html"
       - "tong_tai/test_bo_sung_noi_that.py"
       - "tong_tai/lam_phim_bo_sung.py"
@@ -28,6 +30,16 @@ jobs:
       - name: Kiem tra cu phap
         run: |
           node --check tong_tai/bo_dieu_phoi_noi_that.js
+          node --check tong_tai/nhan_vat.js
+          node --check tong_tai/may.js
           python -m py_compile tong_tai/lam_phim_bo_sung.py tong_tai/test_bo_sung_noi_that.py
       - name: Kiem tra timeline va ghe thuc te
         run: python tong_tai/test_bo_sung_noi_that.py
+
+      - name: Luu anh kiem tra
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderer-actions-test
+          path: ${{ runner.temp }}/renderer-actions-test.png
+          if-no-files-found: ignore
