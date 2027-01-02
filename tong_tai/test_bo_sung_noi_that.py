@@ -67,8 +67,10 @@ with sync_playwright() as p:
       await nap(kb);
       const action=tl.cu.find(s=>s.P?.Nam?.camDo?.hinh);
       if(!action)throw new Error("Lời kể chưa gắn điện thoại vào tay nhân vật");
+      const placed=tl.cu.find(s=>s.P?.Nam?.cu?.includes("đặt"));
+      if(!placed||placed.P.Nam.camDo)throw new Error("Đồ vật không được thả khỏi tay sau động tác đặt xuống");
       const t=action.t0+(action.t1-action.t0)*.55;ve(t,0);
-      return {objectAttached:true,frameTime:t};
+      return {objectAttached:true,objectReleased:true,frameTime:t};
     }""", SCRIPT_NARRATION)
     carry_png=page.locator("#c").screenshot(path=str(temp/"renderer-carry-object.png"))
     if len(carry_png)<20000: raise RuntimeError("Ảnh render cầm điện thoại quá nhỏ")
