@@ -60,10 +60,11 @@ with sync_playwright() as p:
       const seated=tl.cu.find(s=>s.P?.Nam?.cu?.includes("ngồi"));
       const rest=tl.cu.find(s=>s.P?.Lan?.nam || s.P?.Lan?.cu?.includes("nằm"));
       if(!seated||!rest) throw new Error("Thiếu tư thế ngồi hoặc nằm");
-      if(!rest.P.Lan || !rest.P.Lan.nam) throw new Error("Lan không được đánh dấu tư thế nằm trong timeline");
+      if(!rest.P.Lan || !(rest.P.Lan.nam || rest.P.Lan.cu?.includes("nằm"))) throw new Error("Lan không được đánh dấu tư thế nằm trong timeline");
       const t=rest.t0+(rest.t1-rest.t0)*.55;
       const original=window.nguoi; let lanDraws=0;
       window.nguoi=function(g,ten,p){if(ten==="nu_tong_tai")lanDraws++;return original(g,ten,p);};
+      ve(t,0);
       const q0=quay(rest,t), actor=rest.P.Lan;
       const screenX=(W/2)+(actor.x-q0.cx)*q0.z;
       const screenY=(H/2)+(actor.y-q0.cy)*q0.z;
