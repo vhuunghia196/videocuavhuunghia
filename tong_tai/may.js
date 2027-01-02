@@ -93,7 +93,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (/(viết|ký tên|ký vào)/.test(s)) cu = ['viết'];
     else if (/(gõ máy|đánh máy|nhập số liệu)/.test(s)) cu = ['gõ máy'];
     else if (/(nhặt lên|cầm|lấy ra|mở|nhìn xuống|nhìn vào|rút điện thoại|đối chiếu|kiểm tra sổ|so sánh số liệu|rà soát|kiểm đếm|ghi sổ|ghi hóa đơn)/.test(s)) cu = ['nhìn tay'];
-    else if (/(đưa cho|đặt(?:\\s+\\S+){0,4}\\s+xuống|đẩy về phía|giơ lên|trao cho|giật lấy|nắm lấy|chụp ảnh|giằng co|vỗ vai|đóng dấu|đóng mộc|in hóa đơn|scan tài liệu|quét chứng từ|xếp hồ sơ|cất hồ sơ)/.test(s)) cu = ['đưa tay'];
+    else if (/(đưa cho|đặt(?:\s+\S+){0,4}\s+xuống|đẩy về phía|giơ lên|trao cho|giật lấy|nắm lấy|chụp ảnh|giằng co|vỗ vai|đóng dấu|đóng mộc|in hóa đơn|scan tài liệu|quét chứng từ|xếp hồ sơ|cất hồ sơ)/.test(s)) cu = ['đưa tay'];
     else if (/khoanh tay/.test(s)) cu = ['khoanh tay'];
     else if (/chống nạnh/.test(s)) cu = ['chống nạnh'];
     else if (/đút túi/.test(s)) cu = ['đút túi'];
@@ -105,7 +105,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const hanhDongDoi = nguoi.length > 1 && /(bắt tay|nắm tay|ôm chầm|ôm lấy|kéo vào lòng)/.test(s);
     const diChuyen = nguoi.length > 0 && /(bước tới|bước đến|đi tới|đi đến|tiến lại gần|tiến đến|chạy tới|chạy đến|băng qua|đi về phía)/.test(s);
     const camDo = nguoi.length > 0 && vat && /(cầm|nhặt|lấy|rút|giơ|đưa|trao|nắm|giật lấy|xách|ôm chặt)/.test(s);
-    const datDo = nguoi.length > 0 && /(đặt(?:\\s+\\S+){0,4}\\s+xuống|buông|thả ra|trả lại)/.test(s);
+    const datDo = nguoi.length > 0 && /(đặt(?:\s+\S+){0,4}\s+xuống|buông|thả ra|trả lại)/.test(s);
     if (nguoi.length) {
       const chuThe = nguoi[0], doiTuong = nguoi[1];
       if (e) chuThe.e = e;
