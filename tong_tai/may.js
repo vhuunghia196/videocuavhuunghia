@@ -26,7 +26,7 @@ const CU = { // cử chỉ: hàm theo giờ t, trả về dáng tay, thân
   'viết': t => ({ tayP:[.92,1.72], tayNam:1, dau:.08 }), 'gõ máy': t => ({ tayP:[.95,1.55], tayT:[.95,1.55], tayNam:1 }),
   'uống': t => ({ tayP:[.42,2.08], tayNam:1 }), 'ăn': t => ({ tayP:[.48,1.92], tayNam:1 }),
   'đọc': t => ({ tayP:[.82,1.36], tayT:[.82,1.36], tayNam:1, dau:.1 }),
-  'vẫy tay': t => ({ tayP:[2.25,1.2+S_(t*9)*.2], tayMo:1 }), 'bắt tay': t => ({ tayP:[.82,1.4], tayNam:1 }),
+  'vẫy tay': t => ({ tayP:[2.25,1.2+S_(t*9)*.2], tayMo:1 }), 'bắt tay': t => ({ tayP:[.82,1.4], tayNam:1 }), 'nắm tay': t => ({ tayP:[.86,1.35], tayNam:1 }),
   'ôm': t => ({ tayP:[.5,-1.8], tayT:[.5,-1.8], tayTruoc:1 }), 'đẩy': t => ({ tayP:[1.15,.15], tayNam:1, nghieng:-.1 }),
   'kéo': t => ({ tayP:[.72,1.85], tayNam:1, nghieng:.08 }), 'mở cửa': t => ({ tayP:[1.08,.2], tayNam:1 }),
   'đóng cửa': t => ({ tayP:[1.08,.35], tayNam:1 }), 'cúi xuống': t => ({ nghieng:.22, tayP:[1.2,1.2] }),
@@ -99,7 +99,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
       if (camDo) chuThe.cu = [...chuThe.cu.filter(x => x !== 'nhìn tay'), /nhặt/.test(s) ? 'nhặt' : 'cầm'];
       if (datDo) chuThe.cu = [...chuThe.cu.filter(x => x !== 'nhìn tay'), 'đặt'];
       if (tat && doiTuong) { chuThe.e = 'gian'; doiTuong.e = 'soc'; }
-      else if (hanhDongDoi && doiTuong) { chuThe.e = chuThe.e || 'yeu'; doiTuong.e = doiTuong.e || 'yeu'; chuThe.cu = ['đưa tay']; doiTuong.cu = ['đưa tay']; }
+      else if (hanhDongDoi && doiTuong) { chuThe.e = chuThe.e || 'yeu'; doiTuong.e = doiTuong.e || 'yeu'; const cuDoi = /bắt tay/.test(s) ? 'bắt tay' : /nắm tay/.test(s) ? 'nắm tay' : 'ôm'; chuThe.cu = [cuDoi]; doiTuong.cu = [cuDoi]; }
     }
     return { nguoi, hinh: vat ? doKT(vat) : null, chu: vat || undefined, vao: vao ? 1 : 0, ra: ra ? 1 : 0, tat: tat ? 1 : 0, hanhDongDoi: hanhDongDoi ? 1 : 0, diChuyen: diChuyen ? 1 : 0, camDo: camDo ? 1 : 0, datDo: datDo ? 1 : 0 };
   };
