@@ -62,6 +62,6 @@ with sync_playwright() as p:
     }""", [SCRIPT, SCRIPT_SIT_LIE])
     if errors:
         raise RuntimeError("Lỗi JavaScript: " + "; ".join(errors))
-    temp = Path(os.environ.get("RUNNER_TEMP", "."))\n    page.locator("#c").screenshot(path=str(temp / "renderer-lying.png"))\n    page.evaluate("ve(1.0,0)")\n    page.locator("#c").screenshot(path=str(temp / "renderer-grasp.png"))
+    temp = Path(os.environ.get("RUNNER_TEMP", "."))\n    page.locator("#c").screenshot(path=str(temp / "renderer-lying.png"))
     print("OK: tư thế đứng/ngồi/nằm, cầm/đặt đồ vật và khung hình render:", result)
     browser.close()
