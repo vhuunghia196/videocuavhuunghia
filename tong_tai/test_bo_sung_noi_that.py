@@ -19,6 +19,12 @@ CÓ: Nam; Lan
 Nam (ngồi): Anh ngồi xuống ghế.
 Lan (nằm): Cô ấy nằm nghỉ.
 """
+SCRIPT_NARRATION = """TÊN: Kiểm tra cầm vật thể trong lời kể
+KIỂU: một người kể
+VAI: Nam = tong_tai
+CẢNH: phòng tổng tài
+KỂ: Nam cầm điện thoại lên xem rồi đặt điện thoại xuống bàn.
+"""
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
@@ -56,6 +62,17 @@ with sync_playwright() as p:
     lie_png=page.locator("#c").screenshot(path=str(temp/"renderer-lying.png"))
     if len(lie_png)<20000: raise RuntimeError("Ảnh render tư thế nằm quá nhỏ")
 
+    carried=page.evaluate("""async script => {
+      const kb=doc(script),tl=dung(kb,[3.0]);
+      await nap(kb);
+      const action=tl.cu.find(s=>s.P?.Nam?.camDo?.hinh);
+      if(!action)throw new Error("Lời kể chưa gắn điện thoại vào tay nhân vật");
+      const t=action.t0+(action.t1-action.t0)*.55;ve(t,0);
+      return {objectAttached:true,frameTime:t};
+    }""", SCRIPT_NARRATION)
+    carry_png=page.locator("#c").screenshot(path=str(temp/"renderer-carry-object.png"))
+    if len(carry_png)<20000: raise RuntimeError("Ảnh render cầm điện thoại quá nhỏ")
+
     leg=page.evaluate("""() => {
       const cv=document.createElement("canvas");cv.width=800;cv.height=900;
       const cx=cv.getContext("2d");
@@ -67,6 +84,6 @@ with sync_playwright() as p:
     }""")
     if errors: raise RuntimeError("Lỗi JavaScript: "+"; ".join(errors))
     print("OK: đứng, ngồi, nằm, cầm, đặt và kiểm tra chân:", {
-        "standing":standing,"lying":lying,"legPixels":leg,
+        "standing":standing,"lying":lying,"object":carried,"legPixels":leg,
         "graspPngBytes":len(grasp_png),"lyingPngBytes":len(lie_png)})
     browser.close()
