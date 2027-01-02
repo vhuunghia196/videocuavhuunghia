@@ -41,5 +41,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: renderer-actions-test
-          path: ${{ runner.temp }}/renderer-actions-test.png
+          path: ${{ runner.temp }}/renderer-lying.png
           if-no-files-found: ignore
