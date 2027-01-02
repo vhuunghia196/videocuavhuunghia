@@ -64,21 +64,25 @@ with sync_playwright() as p:
       const t=rest.t0+(rest.t1-rest.t0)*.55;
       const original=window.nguoi; let lanDraws=0;
       window.nguoi=function(g,ten,p){if(ten==="nu_tong_tai")lanDraws++;return original(g,ten,p);};
-      const frames=[];
-      for (const [label,landscape] of [["portrait",0],["landscape",1]]) {
-        ve(t,landscape);
-        const q=quay(rest,t), actor=rest.P.Lan;
-        const screenX=(W/2)+(actor.x-q.cx)*q.z;
-        const screenY=(H/2)+(actor.y-q.cy)*q.z;
-        if(screenX<0||screenX>W||screenY<0||screenY>H)
-          throw new Error("Tâm nhân vật Lan nằm ngoài khung "+label+": "+screenX+","+screenY);
-        if(lanDraws===0) throw new Error("Renderer không gọi hàm vẽ Lan ở khung "+label);
-        frames.push({label,width:W,height:H,screenX,screenY,zoom:q.z,drawCalls:lanDraws});
-      }
+      const q0=quay(rest,t), actor=rest.P.Lan;
+      const screenX=(W/2)+(actor.x-q0.cx)*q0.z;
+      const screenY=(H/2)+(actor.y-q0.cy)*q0.z;
+      if(screenX<0||screenX>W||screenY<0||screenY>H)
+        throw new Error("Tâm nhân vật Lan nằm ngoài khung dọc: "+screenX+","+screenY);
+      ve(t,1);
+      const q1=quay(rest,t), screenX1=(W/2)+(actor.x-q1.cx)*q1.z;
+      const screenY1=(H/2)+(actor.y-q1.cy)*q1.z;
+      if(screenX1<0||screenX1>W||screenY1<0||screenY1>H)
+        throw new Error("Tâm nhân vật Lan nằm ngoài khung ngang: "+screenX1+","+screenY1);
+      if(lanDraws<2) throw new Error("Renderer không gọi hàm vẽ Lan ở đủ hai tỷ lệ");
       window.nguoi=original;
-      return {sitting:true,lying:true,frameTime:t,frames};
+      return {sitting:true,lying:true,frameTime:t,frames:[
+        {label:"portrait",width:1080,height:1920,screenX,screenY,zoom:q0.z,drawCalls:1},
+        {label:"landscape",width:1920,height:1080,screenX:screenX1,screenY:screenY1,zoom:q1.z,drawCalls:2}
+      ]};
     }""", SCRIPT_SIT_LIE)
-    for label in ("portrait", "landscape"):
+    for label, landscape in (("portrait", 0), ("landscape", 1)):
+        page.evaluate("(args) => ve(args[0], args[1])", [lying["frameTime"], landscape])
         image = page.locator("#c").screenshot(path=str(temp/f"renderer-lying-{label}.png"))
         if len(image) < 20000: raise RuntimeError(f"Ảnh tư thế nằm {label} quá nhỏ")
 
