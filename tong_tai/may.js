@@ -272,7 +272,7 @@ function quay(s, t) { // chọn khung: tính theo phần người chiếm trong 
   // Giới hạn cú cận: tránh phóng quá sát làm nhân vật bị cắt khỏi khung hình.
   if (kieu === 'can') z = Math.min(z, min * 1.7);
   let cy = (nguoiNam ? (nguoiNam.y || 1000) : cap(s) ? s.sanY : kieu === 'toan' ? Math.max(...L.map(a => P[a].y)) : ph.y) - (chan - .5) * H / z; if (kieu === 'can') cy = (nguoiNam ? (nguoiNam.y || 1000) - 260 * (nguoiNam.s || cs) : ph.y - 326 * ph.s) + (RG ? .06 : .1) * H / z; // Tư thế nằm có thể nằm trong cử chỉ cu (thoại) hoặc cờ nam (lời kể); luôn lấy đúng nhân vật nằm làm mốc camera.
-  if (nguoiNam) { if (kieu !== 'toan') { cx = RG ? 600 : 540; if (!RG) z = min * (1.12 + .05 * k); } cy = Number.isFinite(nguoiNam.y) ? nguoiNam.y : 1000; }
+  if (nguoiNam) { cx = Number.isFinite(nguoiNam.x) ? nguoiNam.x : cx; if (!RG && kieu !== 'toan') z = min * (1.12 + .05 * k); cy = Number.isFinite(nguoiNam.y) ? nguoiNam.y : 1000; }
   let rung = 0; if (s.k === 'tat' && u > .42 && u < .8) rung = 16 * (1 - (u - .42) / .38); if (s.k === 'mat' && u < .3) rung = 10 * (1 - u / .3);
   z = Math.max(z, min); const hx = W / 2 / z, hy = H / 2 / z; return { z, cx: kep(cx, hx, BW - hx) + S_(t * 91) * rung / z, cy: kep(cy, hy, BH - hy) + S_(t * 113) * rung / z };
 }
