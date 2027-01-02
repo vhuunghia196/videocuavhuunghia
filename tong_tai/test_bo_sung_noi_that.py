@@ -39,10 +39,8 @@ with sync_playwright() as p:
       const place = tl.cu.find(s => s.P?.Nam?.cu?.includes("đặt"));
       if (!grasp || !place) throw new Error("Thiếu tư thế cầm/nắm hoặc đặt đồ vật");
       ve(grasp.t0 + (grasp.t1-grasp.t0)*0.55, 0);
-      const canvas = document.getElementById("c");
-      const graspPixels = canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
-      let visible = 0; for(let i=3;i<graspPixels.length;i+=4) if(graspPixels[i]) visible++;
-      if (visible < 100000) throw new Error("Khung hành động cầm không được render đầy đủ");
+      const graspPng = await new Promise(resolve => document.getElementById("c").toBlob(resolve,"image/png"));
+      if (!graspPng || graspPng.size < 20000) throw new Error("Khung hành động cầm không được render đầy đủ");
 
       const kb2 = doc(sitLie);
       const tl2 = dung(kb2, [2.2,2.2]);
@@ -51,9 +49,8 @@ with sync_playwright() as p:
       const lying = tl2.cu.find(s => s.P?.Lan?.nam || s.P?.Lan?.cu?.includes("nằm"));
       if (!seated || !lying) throw new Error("Thiếu tư thế ngồi hoặc nằm");
       ve(lying.t0 + (lying.t1-lying.t0)*0.55,0);
-      const liePixels = canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
-      let lieVisible=0; for(let i=3;i<liePixels.length;i+=4) if(liePixels[i]) lieVisible++;
-      if(lieVisible<100000) throw new Error("Tư thế nằm không render");
+      const liePng = await new Promise(resolve => document.getElementById("c").toBlob(resolve,"image/png"));
+      if (!liePng || liePng.size < 20000) throw new Error("Tư thế nằm không render");
 
       const cv = document.createElement("canvas"); cv.width=800; cv.height=900;
       const cx=cv.getContext("2d");
@@ -61,10 +58,10 @@ with sync_playwright() as p:
       const data=cx.getImageData(0,0,cv.width,cv.height).data;
       let pixels=0; for(let i=3;i<data.length;i+=4) if(data[i]) pixels++;
       if(pixels<10000) throw new Error("Nhân vật không được vẽ đầy đủ sau hiệu chỉnh chân");
-      return {standing:true,grasp:true,place:true,sitting:true,lying:true,graspPixels:visible,lyingPixels:lieVisible,renderedPixels:pixels,addon:tl.__sanKhauBoSung};
+      return {standing:true,grasp:true,place:true,sitting:true,lying:true,graspBytes:graspPng.size,lyingBytes:liePng.size,renderedPixels:pixels,addon:tl.__sanKhauBoSung};
     }""", [SCRIPT, SCRIPT_SIT_LIE])
     if errors:
         raise RuntimeError("Lỗi JavaScript: " + "; ".join(errors))
-    Path(os.environ.get("RUNNER_TEMP", ".")).joinpath("renderer-actions-test.png").write_bytes(page.locator("#c").screenshot())
+    temp = Path(os.environ.get("RUNNER_TEMP", "."))\n    page.locator("#c").screenshot(path=str(temp / "renderer-lying.png"))\n    page.evaluate("ve(1.0,0)")\n    page.locator("#c").screenshot(path=str(temp / "renderer-grasp.png"))
     print("OK: tư thế đứng/ngồi/nằm, cầm/đặt đồ vật và khung hình render:", result)
     browser.close()
