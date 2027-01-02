@@ -10,7 +10,7 @@ CÓ: Nam; Lan
 Nam (đứng): Chúng ta cần nói chuyện.
 Lan (đứng): Tôi đang nghe đây.
 Nam (cầm): Tôi sẽ kiểm tra chiếc điện thoại.
-Nam (đặt): Tôi đặt điện thoại xuống bàn.
+Nam (đặt): Tôi đặt điện thoại xuống bàn.\nNam (nắm): Tôi nắm chặt chiếc chìa khóa.\nNam (đi bộ): Tôi đi bộ tới cửa.
 """
 SCRIPT_SIT_LIE = """TÊN: Kiểm tra ngồi và nằm
 VAI: Nam = tong_tai; Lan = nu_tong_tai
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page.goto("file://" + os.path.join(HERE, "may_bo_sung.html"))
 
     standing = page.evaluate("""async script => {
-      const kb=doc(script), tl=dung(kb,[2.2,2.2,2.2,2.2]);
+      const kb=doc(script), tl=dung(kb,[2.2,2.2,2.2,2.2,2.2,2.2]);
       await nap(kb);
       const both=tl.cu.find(s=>s.P?.Nam?.cu?.includes("đứng")&&s.P?.Lan?.cu?.includes("đứng"));
       if(!both) throw new Error("Không giữ được tư thế đứng của cả hai nhân vật");
@@ -42,9 +42,11 @@ with sync_playwright() as p:
         throw new Error("Bộ dựng tự ý ép nhân vật ngồi");
       const grasp=tl.cu.find(s=>s.P?.Nam?.cu?.includes("cầm"));
       const place=tl.cu.find(s=>s.P?.Nam?.cu?.includes("đặt"));
-      if(!grasp||!place) throw new Error("Thiếu tư thế cầm/nắm hoặc đặt đồ vật");
+      const grip=tl.cu.find(s=>s.P?.Nam?.cu?.includes("nắm"));
+      const walk=tl.cu.find(s=>s.P?.Nam?.cu?.includes("đi bộ"));
+      if(!grasp||!place||!grip||!walk) throw new Error("Thiếu tư thế cầm, nắm, đặt hoặc đi bộ");
       const t=grasp.t0+(grasp.t1-grasp.t0)*.55; ve(t,0);
-      return {standing:true,grasp:true,place:true,frameTime:t,addon:tl.__sanKhauBoSung};
+      return {standing:true,grasp:true,place:true,grip:true,walk:true,frameTime:t,addon:tl.__sanKhauBoSung};
     }""", SCRIPT)
     temp=Path(os.environ.get("RUNNER_TEMP","."))
     grasp_png=page.locator("#c").screenshot(path=str(temp/"renderer-grasp.png"))
