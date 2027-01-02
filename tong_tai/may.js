@@ -20,13 +20,16 @@ const TIENG = { cong_biet_thu_mua: 'mua', cua_khach_san: 'pho', 'cu/pho_viet': '
 const MAT = [['soc', ['sốc', 'hoảng', 'giật mình', 'sợ', 'kinh ngạc']], ['gian', ['giận', 'tức', 'quát', 'gằn', 'độc ác']], ['khoc', ['khóc', 'đau', 'nức nở']], ['vua', ['vênh', 'nhếch', 'khinh', 'kiêu', 'mỉa', 'đắc ý']], ['cuoi', ['cười', 'vui']], ['lanh', ['lạnh', 'nghiêm']], ['ngo', ['ngơ', 'khó hiểu', 'ngạc nhiên']], ['thuong', ['ái ngại', 'lo', 'buồn', 'thương']], ['yeu', ['yêu', 'xao xuyến', 'dịu dàng']], ['n', ['bình thường']]];
 const S_ = Math.sin;
 const CU = { // cử chỉ: hàm theo giờ t, trả về dáng tay, thân
-  'ngồi': t => ({ ngoi: 1 }), 'đứng': t => ({ ngoi: 0, nam: 0, quy: 0 }),
+  'ngồi': t => ({ ngoi: 1 }), 'ngồi xuống': t => ({ ngoi: 1, nghieng:.08 }), 'đứng': t => ({ ngoi: 0, nam: 0, quy: 0 }), 'đứng dậy': t => ({ ngoi:0, nam:0, quy:0, nghieng:-.05 }),
   'cầm': t => ({ tayP:[.82,1.28], tayNam:1 }), 'nắm': t => ({ tayP:[.72,1.42], tayNam:1 }),
   'nhặt': t => ({ tayP:[1.28,1.12], nghieng:.12, tayNam:1 }), 'đặt': t => ({ tayP:[1.18,.72], nghieng:.04, tayMo:1 }),
   'viết': t => ({ tayP:[.92,1.72], tayNam:1, dau:.08 }), 'gõ máy': t => ({ tayP:[.95,1.55], tayT:[.95,1.55], tayNam:1 }),
   'uống': t => ({ tayP:[.42,2.08], tayNam:1 }), 'ăn': t => ({ tayP:[.48,1.92], tayNam:1 }),
   'đọc': t => ({ tayP:[.82,1.36], tayT:[.82,1.36], tayNam:1, dau:.1 }),
   'vẫy tay': t => ({ tayP:[2.25,1.2+S_(t*9)*.2], tayMo:1 }), 'bắt tay': t => ({ tayP:[.82,1.4], tayNam:1 }),
+  'ôm': t => ({ tayP:[.5,-1.8], tayT:[.5,-1.8], tayTruoc:1 }), 'đẩy': t => ({ tayP:[1.15,.15], tayNam:1, nghieng:-.1 }),
+  'kéo': t => ({ tayP:[.72,1.85], tayNam:1, nghieng:.08 }), 'mở cửa': t => ({ tayP:[1.08,.2], tayNam:1 }),
+  'đóng cửa': t => ({ tayP:[1.08,.35], tayNam:1 }), 'cúi xuống': t => ({ nghieng:.22, tayP:[1.2,1.2] }),
   'ngủ': t => ({ nam:1, dau:.08 }), 'đi bộ': t => ({ di:8 }), 'chạy': t => ({ di:15 }),
   'chỉ tay': t => ({ tayP: [tron(.3, 1.5, mem(t / .22)) + S_(t * 7) * .05, .08], nghieng: .05 }), 'che miệng': t => ({ tayP: [.75, 2.15], dau: -.04 }), 'nhìn tay': t => ({ tayP: [.75, 1.55], tayT: [.75, 1.55], dau: .07 }), 'đưa tay': t => ({ tayP: [tron(.3, 1.15, mem(t / .3)), .35] }), 'đút túi': t => ({ tayP: [.45, -1.2], tayT: [.45, -1.2] }), 'khoanh tay': t => ({ tayP: [.5, -1.8], tayT: [.5, -1.8], tayTruoc: 1 }), 'chống nạnh': t => ({ tayP: [1, -1.75], tayT: [1, -1.75] }), 'giơ tay': t => ({ tayP: [2.5 + S_(t * 8) * .12, .2], tayT: [2.5 - S_(t * 8) * .12, .2] }), 'ôm đầu': t => ({ tayP: [2.2, 1], tayT: [2.2, 1], dau: S_(t * 22) * .02 }), 'cúi chào': t => ({ nghieng: mem(t / .4) * .27, dau: .1 }), 'quỳ': t => ({ quy: mem(t / .3) }), 'nằm': t => ({ nam: 1 }), 'run': t => ({ rung: 1 }), 'nói': t => ({}) };
 const NOI_NGOI = new Set(['phong_tong_tai', 'biet_thu_trong', 'phong_hop', 'phong_benh_vip', 'quan_ca_phe', 'phong_co_dau', 'khue_phong', 'sanh_tiec', 'hieu_thuoc_nam', 'cu/van_phong_trong', 'cu/ky_tuc_xa', 'cu/phong_tro_dai', 'cu/phong_tro_dai_dem', 'cu/lop_hoc', 'cu/thu_vien', 'cu/bep_nha', 'cu/bep_quan', 'cu/quan_an_dai', 'cu/quan_tra_sua', 'cu/ngan_hang', 'cu/xom_tro']);
@@ -270,7 +273,15 @@ function ngvai(g, s, a, t) { // một người trong cú máy
   const cam = p.camDo && DO[p.camDo.hinh] ? (g, angle) => { g.rotate(angle + .28); g.scale(.23, .23); DO[p.camDo.hinh](g, p.camDo.chu, u); } : null;
   if (p.camDo) { d.tayP = d.tayP || [.82,1.28]; d.tayNam = 1; }
   const o = { x, y, s: cs, e, m, t: t + p.x * .013, lat: p.lat, di, cam, anGhe: !!p.anGhe, ...d };
-  if (p.nam || d.nam) { g.save(); g.translate(440, 700); g.rotate(-1.3); g.translate(0, 326 * .8); nguoi(g, p.ma, { ...o, x: 0, y: 0, s: .8, bay: 1, lat: 0, tayP: [.2, .1], tayT: [.2, .1] }); g.restore(); duong(g, 'M560 662C700 640 860 690 992 748L1010 862C860 884 690 866 580 838C556 780 548 720 560 662Z', '#f4f7fb', 8); co(g, 640, 700, 760, 726, 900, 744, 6, '#b9c4d2'); co(g, 650, 790, 780, 814, 910, 812, 6, '#b9c4d2'); return; }
+  if (p.nam || d.nam) {
+    g.save(); g.translate(x,y);
+    // Giường/gối nằm cùng hệ tọa độ với nhân vật; không vẽ một mảng trắng cố định che thân.
+    duong(g,'M-185 -255Q-185 -275 -165 -275H265Q292 -275 292 -250V-105H-185Z','#d9e0e8',8);
+    duong(g,'M-168 -252Q-168 -266 -151 -266H-62Q-48 -266 -48 -250V-208H-168Z','#fff7ed',6);
+    co(g,-158,-230,-110,-242,-66,-230,5,'#c4ccd6');
+    nguoi(g,p.ma,{...o,x:0,y:0,s:cs,bay:1,lat:0,xoay:-1.48,tayP:[.2,.1],tayT:[.2,.1]});
+    g.restore(); return;
+  }
   if (d.quy) { g.save(); g.beginPath(); g.rect(x - 400, 0, 800, y + 10); g.clip(); nguoi(g, p.ma, { ...o, y: y + 60 * cs * d.quy }); g.restore(); } else nguoi(g, p.ma, o);
   if (p.do_) { g.save(); g.globalAlpha = .55; g.translate(x + (p.lat ? 54 : -54) * cs, y - 304 * cs); g.scale(cs / 1.3, cs / 1.3); for (let i = 0; i < 4; i++) elip(g, -16 + i * 11, -14, 5, 17, '#e0485a'); elip(g, 0, 12, 21, 15, '#e0485a'); g.restore(); }
 }
